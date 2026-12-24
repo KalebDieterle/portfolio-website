@@ -49,7 +49,7 @@ export default function Launcher() {
 
   const results = search(query);
   const project = projects.find((p) => p.slug === hash);
-  const job = jobs.find((j) => j.id === hash);
+  const job = jobs.find((j) => j.id === hash && j.points.length > 0);
   const open = project ?? job;
   const openId = project?.slug ?? job?.id ?? "";
 
@@ -196,8 +196,7 @@ export default function Launcher() {
             </div>
             {results.length === 0 && (
               <p className="px-3 py-3 text-[15px] text-(--soft)">
-                Nothing here for &ldquo;{query.trim()}&rdquo;. Try Python or a
-                company name.
+                No results for &ldquo;{query.trim()}&rdquo;
               </p>
             )}
           </div>
@@ -207,7 +206,7 @@ export default function Launcher() {
               href="#"
               className={`mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg pr-3 pl-1.5 text-sm text-(--soft) hover:text-white ${FOCUS}`}
             >
-              <Icon name="back" size={18} /> Everything
+              <Icon name="back" size={18} /> Back
               <span className="ml-1 hidden sm:inline">
                 <Key>Esc</Key>
               </span>
@@ -271,7 +270,7 @@ function Cards() {
           <ul>
             {others.map((j) => (
               <li key={j.id}>
-                <a href={`#${j.id}`} className={ROW}>
+                <JobRow job={j}>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-medium">
                       {j.company}
@@ -281,8 +280,7 @@ function Cards() {
                       {j.partTime ? ", part-time" : ""}, {formatRange(j)}
                     </span>
                   </span>
-                  <Icon name="next" size={14} className="text-(--soft)" />
-                </a>
+                </JobRow>
               </li>
             ))}
           </ul>
@@ -328,6 +326,18 @@ function Cards() {
   );
 }
 
+/** Jobs with nothing more to show are plain text, not links. */
+function JobRow({ job, children }: { job: Job; children: ReactNode }) {
+  if (job.points.length === 0)
+    return <div className="flex min-h-11 px-2.5 py-1.5">{children}</div>;
+  return (
+    <a href={`#${job.id}`} className={ROW}>
+      {children}
+      <Icon name="next" size={14} className="text-(--soft)" />
+    </a>
+  );
+}
+
 function ProjectView({ project: p }: { project: Project }) {
   const [shot, setShot] = useState(0);
   const current = p.screenshots[shot];
@@ -344,15 +354,17 @@ function ProjectView({ project: p }: { project: Project }) {
           {p.summary}
         </p>
         <p className="mt-4 text-[15px] leading-relaxed text-(--soft)">
-          {p.result}
+          {p.status}
         </p>
         <p className="mt-4 text-sm text-(--soft)">
-          Made with {listOf(p.tools)}
+          {p.tools.join(", ")}
         </p>
         <div className="mt-5 flex flex-wrap gap-2.5">
-          <Button href={`/projects/${p.slug}`} primary>
-            Read more<span className="sr-only"> about {p.name}</span>
-          </Button>
+          {p.screenshots.length > 0 && (
+            <Button href={`/projects/${p.slug}`} primary>
+              Read more<span className="sr-only"> about {p.name}</span>
+            </Button>
+          )}
           {p.releaseUrl && <Button href={p.releaseUrl}>Download</Button>}
           {p.repoUrl && <Button href={p.repoUrl}>Code</Button>}
         </div>
@@ -395,10 +407,15 @@ function ProjectView({ project: p }: { project: Project }) {
           )}
         </figure>
       ) : (
-        <div className="grid aspect-[16/10] place-content-center rounded-xl border border-dashed border-white/30 px-6 text-center">
-          <p className="text-[15px] font-medium">Screenshot to come</p>
-          <p className="mt-1 text-sm text-(--soft)">{p.missingScreenshot}</p>
-        </div>
+        p.features.length > 0 && (
+          <ul className="divide-y divide-(--rule) self-start border-y border-(--rule) text-[15px]">
+            {p.features.map((f) => (
+              <li key={f} className="py-2.5">
+                {f}
+              </li>
+            ))}
+          </ul>
+        )
       )}
     </article>
   );
@@ -417,20 +434,16 @@ function JobView({ job: j }: { job: Job }) {
         {j.role}
         {j.partTime ? ", part-time" : ""}, {formatRange(j)}
       </p>
-      {j.points.length === 0 ? (
-        <p className="mt-4 text-base leading-relaxed">{j.summary}</p>
-      ) : (
-        <ul className="mt-4 divide-y divide-white/10 border-y border-white/10 text-[15px]">
-          {j.points.map((point) => (
-            <li key={point} className="py-2.5">
-              {point}
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="mt-4 divide-y divide-white/10 border-y border-white/10 text-[15px]">
+        {j.points.map((point) => (
+          <li key={point} className="py-2.5">
+            {point}
+          </li>
+        ))}
+      </ul>
       {j.tools.length > 0 && (
         <p className="mt-4 text-sm leading-relaxed text-(--soft)">
-          Working with {listOf(j.tools)}
+          {j.tools.join(", ")}
         </p>
       )}
     </article>
@@ -532,7 +545,3 @@ const allTools = new Set([
   ...jobs.flatMap((j) => j.tools),
 ]);
 const isTool = (word: string) => allTools.has(word);
-
-function listOf(words: string[]): string {
-  return new Intl.ListFormat("en", { type: "conjunction" }).format(words);
-}

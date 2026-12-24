@@ -19,7 +19,7 @@ const title = `${profile.name}, ${profile.role}`;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: title, template: `%s | ${profile.name}` },
-  description: `${profile.headline} ${profile.intro}`,
+  description: `${profile.headline} Projects, experience and contact.`,
   openGraph: {
     type: "website",
     siteName: profile.name,

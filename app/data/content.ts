@@ -16,14 +16,12 @@ export interface YearMonth {
 export interface Job {
   id: string;
   company: string;
-  /** What the company does, when the name does not say it. */
-  companyNote?: string;
   role: string;
   partTime?: boolean;
   start: YearMonth;
   /** Left out for current jobs. */
   end?: YearMonth;
-  summary: string;
+  summary?: string;
   points: string[];
   tools: string[];
 }
@@ -50,19 +48,18 @@ export interface Project {
   kind: string;
   /** One sentence for cards and link previews. */
   summary: string;
-  problem: string;
-  built: string[];
-  result: string;
-  /** How data or work moves through it, in order. Short labels. */
-  flow: string[];
+  /** What it does, one short phrase each. Leave empty rather than repeat the summary. */
+  features: string[];
+  /** Order data or work moves through it, where that says something. */
+  flow?: string[];
+  status: string;
   tools: string[];
   /** Public repo. Left out when the code is private. */
   repoUrl?: string;
   /** Download page, when there is one. */
   releaseUrl?: string;
+  /** Pages leave the image out when this is empty. */
   screenshots: Screenshot[];
-  /** What the marked empty frame says when there is no screenshot yet. */
-  missingScreenshot?: string;
 }
 
 export interface ContactLink {
@@ -75,11 +72,7 @@ export interface ContactLink {
 export const profile = {
   name: "Kaleb Dieterle",
   role: "Data Engineer",
-  employer: "FielmannUSA",
-  location: "Green Bay, Wisconsin",
-  headline: "Data engineer in Green Bay, Wisconsin.",
-  intro:
-    "I build data pipelines at FielmannUSA. Outside work I build desktop apps and pricing tools.",
+  headline: "Data engineer at FielmannUSA. Green Bay, Wisconsin.",
 } as const;
 
 export const contact: ContactLink[] = [
@@ -108,14 +101,13 @@ export const jobs: Job[] = [
   {
     id: "fielmann",
     company: "FielmannUSA",
-    companyNote: "Retail health",
     role: "Data Engineer I",
     start: { year: 2026, month: 6 },
-    summary: "Data engineering for a retail health company: payroll data pipelines, reconciliation between systems, failure alerts and system integrations.",
+    summary: "Payroll data pipelines, reconciliation, failure alerts and system integrations for a retail health company.",
     points: [
       "Payroll data pipelines",
       "Reconciliation between systems",
-      "Alerts when a pipeline fails",
+      "Failure alerts",
       "System integrations",
     ],
     tools: [
@@ -135,10 +127,10 @@ export const jobs: Job[] = [
     partTime: true,
     start: { year: 2025, month: 9 },
     summary:
-      "Python automation that prepares client meeting material, moved from browser scraping to an authenticated CRM API.",
+      "Python automation that prepares client meeting material.",
     points: [
-      "Automated the preparation of client meeting material",
-      "Moved it from browser scraping to an authenticated CRM API",
+      "Python automation that prepares client meeting material",
+      "Moved from browser scraping to an authenticated CRM API",
     ],
     tools: ["Python", "REST APIs"],
   },
@@ -148,7 +140,6 @@ export const jobs: Job[] = [
     role: "Team Lead",
     start: { year: 2022, month: 9 },
     end: { year: 2026, month: 5 },
-    summary: "Worked here while finishing two degrees.",
     points: [],
     tools: [],
   },
@@ -176,37 +167,30 @@ export const projects: Project[] = [
     name: "Glance",
     kind: "Windows launcher",
     summary:
-      "A launcher and control center for Windows. Alt+Space opens search and live cards.",
-    problem:
-      "Opening something and checking on something usually means going to two different places. Glance puts both in one panel, a key press away.",
-    built: [
-      "A search panel that opens with Alt+Space",
-      "Live cards in the same panel",
-      "A desktop app in Tauri: Rust underneath, Svelte for the interface",
+      "Launcher and control center for Windows.",
+    features: [
+      "Search panel, opened with Alt+Space",
+      "Live cards",
     ],
-    result: "A working Windows app. The code is private.",
-    flow: ["Alt+Space", "Search", "Live cards"],
+    status: "Private code",
     tools: ["Tauri", "Rust", "Svelte"],
     screenshots: [],
-    missingScreenshot: "Glance open on the desktop",
   },
   {
     slug: "auto-clip-compiler",
     name: "Auto Clip Compiler",
     kind: "Desktop app",
     summary:
-      "Turns a folder of gameplay clips into a compilation of the funny moments. Gemini watches the clips; you decide what stays.",
-    problem:
-      "Saving replays is easy. Going back through a folder full of them to find the few worth keeping is not.",
-    built: [
-      "Gemini watches and listens to each clip, and every moment gets a score and a one-line reason",
-      "A review screen to keep, cut or trim each moment from the keyboard",
-      "Rendering from the original files, plus a DaVinci Resolve timeline for further editing",
-      "A cost estimate before anything is sent, a budget cap, and saved results so the same judgment is never paid for twice",
+      "Uses Gemini to find funny moments in gameplay clips and builds a compilation from them.",
+    features: [
+      "A score and a one-line reason for each moment",
+      "Keep, cut or trim moments from the keyboard",
+      "Renders from the original files, with a DaVinci Resolve timeline",
+      "Cost estimate before clips are sent, and a budget cap",
+      "Saved results, so the same judgment is not paid for twice",
     ],
-    result:
-      "Released for Windows with an installer. The code is public under the MIT License.",
-    flow: ["Clip folder", "Gemini scores", "You review", "Finished video"],
+    flow: ["Clip folder", "Gemini", "Review", "Video"],
+    status: "Released for Windows. MIT License.",
     tools: ["Python", "Gemini API", "FFmpeg"],
     repoUrl: "https://github.com/KalebDieterle/auto-clip-compiler",
     releaseUrl:
@@ -217,63 +201,51 @@ export const projects: Project[] = [
         width: 2160,
         height: 1350,
         alt: "Review screen: a grid of scored moments on the left, a player with trim handles and Keep and Cut buttons on the right.",
-        caption: "Reviewing moments. Demo data.",
+        caption: "Review screen, demo data",
       },
       {
         src: "/images/auto-clip/judging.webp",
         width: 2160,
         height: 1350,
         alt: "Judging screen: 37 of 60 clips done, next to a list of clips with their scores and reasons.",
-        caption: "Judging in progress. Demo data.",
+        caption: "Judging screen, demo data",
       },
       {
         src: "/images/auto-clip/new-compilation.webp",
         width: 1320,
         height: 860,
         alt: "New compilation screen: folder and output settings, with the number of clips to judge and the estimated cost.",
-        caption: "The cost shows before anything is sent. Demo data.",
+        caption: "New compilation screen, demo data",
       },
     ],
   },
   {
     slug: "skyblock-pricing",
     name: "SkyBlock pricing engine",
-    kind: "Pricing engine and trade ledger",
+    kind: "Pricing and trade ledger",
     summary:
-      "Prices items from a live auction feed and keeps a ledger of trades. SkyBlock is a Minecraft game mode with its own economy.",
-    problem:
-      "A new pricing rule can look right and still be wrong. Testing it on past sales shows that before it goes live.",
-    built: [
-      "A reader for the live auction feed",
-      "A pricing engine",
-      "A trade ledger",
-      "All of it in Python, DuckDB and a Java mod",
+      "Prices items from a live auction feed and keeps a trade ledger, for the Minecraft game mode SkyBlock.",
+    features: [
+      "Live auction feed",
+      "Trade ledger",
+      "Java mod",
+      "Pricing changes tested against past sales before release",
     ],
-    result:
-      "Every pricing change is tested against replayed historical sales before release. The code is private.",
-    flow: ["Live auctions", "Pricing engine", "Replay past sales", "Release"],
+    flow: ["Auction feed", "Pricing engine", "Test on past sales", "Release"],
+    status: "Private code",
     tools: ["Python", "DuckDB", "Java"],
     screenshots: [],
-    missingScreenshot: "Trade ledger",
   },
   {
     slug: "wynncraft-deal-finder",
     name: "Wynncraft deal finder",
     kind: "Trade-market tool",
     summary:
-      "Finds good deals on the Wynncraft trade market. Wynncraft is an online role-playing game built in Minecraft.",
-    problem:
-      "Good deals sit in among everything else on the trade market. Finding them by hand means checking listing after listing.",
-    built: [
-      "A finder for good deals on the trade market",
-      "Python, DuckDB and a Java mod",
-    ],
-    result:
-      "A working deal finder. The code is private.",
-    flow: ["Trade market", "Python and DuckDB", "Deals"],
+      "Finds deals on the trade market in Wynncraft, an online game built in Minecraft.",
+    features: [],
+    status: "Private code",
     tools: ["Python", "DuckDB", "Java"],
     screenshots: [],
-    missingScreenshot: "Deal finder",
   },
   {
     slug: "prl-automation",
@@ -281,15 +253,10 @@ export const projects: Project[] = [
     kind: "Client work",
     summary:
       "Prepares client meeting material for a financial advisory firm.",
-    problem:
-      "Getting material ready for client meetings is repetitive work. The first version read it from web pages, which breaks when a page changes.",
-    built: [
-      "Python automation that prepares the meeting material",
-      "A move from browser scraping to an authenticated CRM API",
+    features: [
+      "Data from an authenticated CRM API, replacing browser scraping",
     ],
-    result:
-      "CRM data now comes from the API instead of a web page. The code is private.",
-    flow: ["CRM API", "Python", "Meeting material"],
+    status: "Private code",
     tools: ["Python", "REST APIs"],
     screenshots: [
       {
@@ -297,7 +264,7 @@ export const projects: Project[] = [
         width: 978,
         height: 533,
         alt: "App window with buttons for each step of the workflow, and settings fields whose contents are covered with gray bars.",
-        caption: "The app window. File paths and other private details are covered.",
+        caption: "App window, private details covered",
       },
     ],
   },
@@ -306,18 +273,15 @@ export const projects: Project[] = [
     name: "Job Market Analytics",
     kind: "Senior capstone",
     summary:
-      "Collected real job postings and showed what they said about skills, salaries, companies and places.",
-    problem:
-      "One job posting tells you little. Thousands of them, cleaned up and stored the same way, can show which skills are asked for and what they pay.",
-    built: [
-      "An import from the Adzuna API into a Postgres database",
-      "A Next.js dashboard for roles, skills, companies, locations and trends",
-      "A salary predictor that gives a low, middle and high estimate (LightGBM behind FastAPI)",
+      "Dashboard of skills, salaries, companies and locations, built from job postings.",
+    features: [
+      "Imports postings from the Adzuna API into Postgres",
+      "Pages for roles, skills, companies, locations and trends",
+      "Salary predictor with a low, middle and high estimate",
       "Browser tests with Playwright",
     ],
-    result:
-      "Finished as my senior capstone. The hosted version was taken down in October 2026; the code is public.",
     flow: ["Adzuna API", "Postgres", "Salary model", "Dashboard"],
+    status: "Public code. The hosted version was taken down in October 2026.",
     tools: ["TypeScript", "Next.js", "Postgres", "Python", "FastAPI", "LightGBM"],
     repoUrl: "https://github.com/KalebDieterle/job-postings-analysis-app",
     screenshots: [
@@ -326,7 +290,7 @@ export const projects: Project[] = [
         width: 1904,
         height: 722,
         alt: "Dashboard home page: a menu on the left, and totals for job postings, median salary, companies and skills.",
-        caption: "An earlier version of the dashboard home page.",
+        caption: "Home page, earlier version",
       },
     ],
   },

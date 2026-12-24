@@ -6,7 +6,6 @@ import {
   degreeEntries,
   jobEntries,
   hasInexactDates,
-  jobsHeldAt,
   years,
   type Entry,
 } from "./chart-data";
@@ -39,7 +38,7 @@ function entryText(entry: Entry) {
     : {
         title: entry.degree.degree,
         sub: entry.degree.school,
-        when: `Finished ${formatDate(entry.degree.finished)}`,
+        when: formatDate(entry.degree.finished),
       };
 }
 
@@ -94,36 +93,19 @@ function Detail({ entry, heading }: { entry: Entry; heading: boolean }) {
           <p className="mt-1 text-(--accent-text)">{text.when}</p>
         </div>
       )}
-      {entry.type === "job" ? (
-        <>
-          {entry.job.points.length === 0 && <p>{entry.job.summary}</p>}
-          {entry.job.points.length > 0 && (
-            <ul className="border-b border-(--rule)">
-              {entry.job.points.map((p) => (
-                <li key={p} className="border-t border-(--rule) py-2">
-                  {p}
-                </li>
-              ))}
-            </ul>
-          )}
-          {entry.job.tools.length > 0 && (
-            <p className="mt-4 text-sm text-(--soft)">
-              {entry.job.tools.join(", ")}
-            </p>
-          )}
-        </>
-      ) : (
-        <>
-          <p>Jobs at the time:</p>
-          <ul className="mt-3 border-b border-(--rule)">
-            {jobsHeldAt(entry.degree.finished).map((j) => (
-              <li key={j.id} className="border-t border-(--rule) py-2">
-                {j.company}
-                <span className="text-(--soft)">, {j.role}</span>
-              </li>
-            ))}
-          </ul>
-        </>
+      {entry.type === "job" && entry.job.points.length > 0 && (
+        <ul className="border-b border-(--rule)">
+          {entry.job.points.map((p) => (
+            <li key={p} className="border-t border-(--rule) py-2">
+              {p}
+            </li>
+          ))}
+        </ul>
+      )}
+      {entry.type === "job" && entry.job.tools.length > 0 && (
+        <p className="mt-4 text-sm text-(--soft)">
+          {entry.job.tools.join(", ")}
+        </p>
       )}
     </div>
   );
@@ -145,17 +127,23 @@ function Row({
   onSelect: () => void;
 }) {
   const text = entryText(entry);
+  // On a phone the detail opens inside the row, so a row without any is plain text.
+  const isButton =
+    wide || (entry.type === "job" && entry.job.points.length > 0);
+  const Tag = isButton ? "button" : "div";
   const ongoing = entry.type === "job" && entry.ongoing;
   const last = entry.segments.length - 1;
   return (
     <li className="border-t border-(--rule)">
-      <button
-        type="button"
-        aria-pressed={wide ? selected : undefined}
-        aria-expanded={wide ? undefined : open}
-        onClick={onSelect}
-        className={`group -mx-3 grid w-[calc(100%+24px)] cursor-pointer gap-x-4 px-3 md:mx-0 md:w-full md:px-0 text-left transition-colors duration-[240ms] md:grid-cols-[13.5rem_minmax(0,1fr)] ${
-          selected ? "bg-(--lift)" : "hover:bg-(--lift)/50"
+      <Tag
+        {...(isButton && {
+          type: "button",
+          "aria-pressed": wide ? selected : undefined,
+          "aria-expanded": wide ? undefined : open,
+          onClick: onSelect,
+        })}
+        className={`group -mx-3 grid w-[calc(100%+24px)] ${isButton ? "cursor-pointer" : ""} gap-x-4 px-3 md:mx-0 md:w-full md:px-0 text-left transition-colors duration-[240ms] md:grid-cols-[13.5rem_minmax(0,1fr)] ${
+          selected ? "bg-(--lift)" : isButton ? "hover:bg-(--lift)/50" : ""
         }`}
       >
         <span className="flex flex-col justify-center pt-3 md:py-3 md:pl-3">
@@ -204,7 +192,7 @@ function Row({
             ),
           )}
         </span>
-      </button>
+      </Tag>
       {open && (
         <div className="pt-4 pb-7 lg:hidden">
           <Detail entry={entry} heading={false} />
@@ -259,7 +247,7 @@ export default function Timeline() {
         </div>
         <div className="border-b border-(--rule)">
           {group("Work", jobEntries)}
-          {group("Degrees finished", degreeEntries)}
+          {group("Education", degreeEntries)}
         </div>
         <ul className="mt-4 flex flex-wrap gap-x-7 gap-y-2 text-sm text-(--soft)">
           <li className="flex items-center gap-2.5">
@@ -280,14 +268,14 @@ export default function Timeline() {
               aria-hidden
               className="h-3.5 w-8 bg-(--bar) [clip-path:polygon(0_0,75%_0,100%_50%,75%_100%,0_100%)]"
             />
-            Still there
+            Current job
           </li>
           <li className="flex items-center gap-2.5">
             <span
               aria-hidden
               className="mx-1 size-3 rotate-45 rounded-[3px] bg-(--bar)"
             />
-            Degree finished
+            Degree
           </li>
         </ul>
       </div>

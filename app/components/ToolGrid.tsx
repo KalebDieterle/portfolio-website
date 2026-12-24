@@ -170,7 +170,7 @@ function Picker({ tool, choose }: Props) {
         />
       </div>
       <p aria-live="polite" className="mt-3 text-sm text-(--soft)">
-        Used in {usedIn(tool)}
+        {usedIn(tool)}
       </p>
       <ul className="mt-2 divide-y divide-(--rule) border-t border-(--rule)">
         {projects

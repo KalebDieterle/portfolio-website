@@ -54,7 +54,7 @@ export default function Home() {
               </h1>
               <div className="lg:flex lg:items-end lg:justify-between lg:gap-10">
                 <p className="mt-3 max-w-2xl text-[17px] leading-snug text-white/80 sm:text-xl">
-                  {profile.headline} {profile.intro}
+                  {profile.headline}
                 </p>
                 <nav aria-label="On this page" className="mt-2 -ml-2.5 lg:mb-[-10px]">
                   <ul className="flex">
@@ -77,19 +77,11 @@ export default function Home() {
           </div>
         </div>
 
-        <Section
-          id="timeline"
-          title="Both degrees were finished while working"
-          text="Pick a row to see more."
-        >
+        <Section id="timeline" title="Timeline">
           <Timeline />
         </Section>
 
-        <Section
-          id="tools"
-          title="What each project is made with"
-          text="Pick a tool to see where I’ve used it. Open a project to read about it."
-        >
+        <Section id="tools" title="Tools">
           <ToolGrid />
         </Section>
       </main>
@@ -126,12 +118,10 @@ export default function Home() {
 function Section({
   id,
   title,
-  text,
   children,
 }: {
   id: string;
   title: string;
-  text: string;
   children: ReactNode;
 }) {
   return (
@@ -147,7 +137,6 @@ function Section({
       >
         {title}
       </h2>
-      <p className="mt-2 px-2 text-(--soft)">{text}</p>
       <div className="mt-5 rounded-2xl border border-(--rule) bg-(--card) p-4 sm:p-6">
         {children}
       </div>

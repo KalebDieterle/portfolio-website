@@ -80,45 +80,37 @@ export default async function ProjectPage({ params }: Props) {
         </header>
 
         {first && <Shot shot={first} preload />}
-        {project.missingScreenshot && (
-          <div className="rounded-2xl border border-dashed border-white/30 px-6 py-14 text-center">
-            <p className="font-medium">Screenshot to come</p>
-            <p className="mt-1 text-sm text-(--soft)">
-              {project.missingScreenshot}
-            </p>
-          </div>
-        )}
-
         <div className="mt-6 divide-y divide-(--rule) rounded-2xl border border-(--rule) bg-(--card) px-4 sm:px-6">
-          <Part title="Problem">
-            <p>{project.problem}</p>
-          </Part>
-          <Part title="What I built">
-            <ul className="grid gap-2.5">
-              {project.built.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </Part>
-          <Part title="How it flows">
-            <ol className="flex flex-wrap items-center gap-x-2 gap-y-2.5">
-              {project.flow.map((step, i) => (
-                <li key={step} className="flex items-center gap-2">
-                  {i > 0 && (
-                    <Icon name="next" size={14} className="text-(--soft)" />
-                  )}
-                  <span className="rounded-lg bg-(--lift) px-3 py-1.5 text-[15px]">
-                    {step}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </Part>
-          <Part title="Result">
-            <p>{project.result}</p>
-          </Part>
-          <Part title="Made with">
+          {project.features.length > 0 && (
+            <Part title="Features">
+              <ul className="grid gap-2.5">
+                {project.features.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </Part>
+          )}
+          {project.flow && (
+            <Part title="Steps">
+              <ol className="flex flex-wrap items-center gap-2">
+                {project.flow.map((step, i) => (
+                  <li key={step} className="flex items-center gap-2">
+                    <span className="rounded-lg bg-(--lift) px-3 py-1.5 text-[15px]">
+                      {step}
+                    </span>
+                    {i < project.flow!.length - 1 && (
+                      <Icon name="next" size={14} className="text-(--soft)" />
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </Part>
+          )}
+          <Part title="Tools">
             <p>{project.tools.join(", ")}</p>
+          </Part>
+          <Part title="Status">
+            <p>{project.status}</p>
           </Part>
         </div>
 

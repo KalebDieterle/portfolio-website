@@ -34,4 +34,4 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. Fonts load throug
 - Tailwind utility classes. No CSS modules; shared tokens and keyframes go in [app/globals.css](app/globals.css).
 - Motion is quick (about 240 ms) and is turned off for `prefers-reduced-motion`.
 - No gradient text, glows, typewriter effects, logo marquees or stat tiles with padded numbers. Copy is short, plain and specific.
-- Projects without a screenshot show a clearly marked empty frame.
+- Copy: plain labels as headings, no lines that explain the interface, no first-person or summing-up lines Kaleb has not said.

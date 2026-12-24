@@ -6,5 +6,5 @@ export const contentType = "image/png";
 export const alt = `${profile.name}. ${profile.headline}`;
 
 export default function Image() {
-  return previewCard(profile.name, profile.headline, profile.employer);
+  return previewCard(profile.name, profile.headline, "");
 }

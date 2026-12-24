@@ -23,7 +23,7 @@ npm run dev        # http://localhost:3000
 
 All facts about jobs, projects, education and contact live in [`app/data/content.ts`](app/data/content.ts): profile, jobs, education, projects and contact links. Pages read from it, so adding a project there adds its page, its social preview image and its sitemap entry.
 
-Screenshots go in `public/images/<project>/` and are listed in the project's `screenshots`. A project without one shows a marked empty frame, using its `missingScreenshot` text.
+Screenshots go in `public/images/<project>/` and are listed in the project's `screenshots`. Pages leave the image out for a project without one.
 
 This repo is public. Keep client names, internal details and anything from private repos out of it.
 

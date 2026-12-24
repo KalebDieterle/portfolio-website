@@ -8,9 +8,6 @@ export default function NotFound() {
   return (
     <main className="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
       <h1 className="text-4xl font-semibold tracking-tight">Page not found</h1>
-      <p className="mt-4 text-lg text-white/80">
-        That address doesn&rsquo;t exist. These do:
-      </p>
       <ul className="mt-6 divide-y divide-white/15 border-y border-white/15">
         {[
           { href: "/", name: "Home" },
