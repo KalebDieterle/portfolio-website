@@ -1,83 +1,40 @@
-# Personal Portfolio Website
+# Portfolio website
 
-A modern, responsive portfolio website built with Next.js, React, and Tailwind CSS to showcase my projects, skills, and education as a Computer and Data Science student.
+The source for Kaleb Dieterle's personal site. Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4.
 
-## ✨ Features
+## Run it
 
-- **Responsive Design** - Looks great on desktop, tablet, and mobile devices
-- **Modern UI** - Clean, professional design with smooth animations using DaisyUI components
-- **Skills Showcase** - Organized display of frontend and backend skills
-- **Project Gallery** - Highlights of key projects with technology tags
-- **Education Timeline** - Academic background and relevant coursework
-- **Typewriter Effect** - Dynamic text animations for an engaging user experience
+Needs Node.js 20.9 or newer.
 
-## 🛠️ Tech Stack
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
 
-- **Framework:** [Next.js 16](https://nextjs.org/) with App Router
-- **Language:** [TypeScript](https://www.typescriptlang.org/)
-- **Styling:** [Tailwind CSS 4](https://tailwindcss.com/) + [DaisyUI](https://daisyui.com/)
-- **Runtime:** [React 19](https://react.dev/)
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript, no output |
 
-## 📁 Project Structure
+## Change the content
+
+All facts about jobs, projects, education and contact live in [`app/data/content.ts`](app/data/content.ts): profile, jobs, education, projects and contact links. Pages read from it, so adding a project there adds its page, its social preview image and its sitemap entry.
+
+Screenshots go in `public/images/<project>/` and are listed in the project's `screenshots`. Pages leave the image out for a project without one.
+
+This repo is public. Keep client names, internal details and anything from private repos out of it.
+
+## Layout
 
 ```
 app/
-├── components/         # Reusable UI components
-│   ├── sections/       # Page sections (Skills, Projects, Education, Footer)
-│   └── icons/          # Icon components
-├── data/               # Portfolio content data
-├── hooks/              # Custom React hooks
-├── layout.tsx          # Root layout
-└── page.tsx            # Home page
+  data/content.ts      everything the site says
+  page.tsx             home page
+  projects/[slug]/     one page per project
+  components/          launcher, timeline, tool grid, icons
+  og/card.tsx          social preview image template
+  site.ts              the site's address
 ```
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- npm, yarn, pnpm, or bun
-
-### Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone <repository-url>
-   cd portfolio-website
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-4. Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## 📜 Available Scripts
-
-| Command         | Description              |
-| --------------- | ------------------------ |
-| `npm run dev`   | Start development server |
-| `npm run build` | Build for production     |
-| `npm run start` | Start production server  |
-| `npm run lint`  | Run ESLint               |
-
-## 🎨 Customization
-
-Portfolio content can be easily updated by modifying the data files in `app/data/portfolio-data.ts`, including:
-
-- Skills and technologies
-- Education history
-- Project information
-
-## 📄 License
-
-This project is for personal use.
