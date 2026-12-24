@@ -34,7 +34,7 @@ app/
   data/content.ts      everything the site says
   page.tsx             home page
   projects/[slug]/     one page per project
-  design/              homepage drafts, removed once one is chosen
+  components/          launcher, timeline, tool grid, icons
   og/card.tsx          social preview image template
   site.ts              the site's address
 ```

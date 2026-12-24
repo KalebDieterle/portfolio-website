@@ -18,20 +18,14 @@ import {
   projects,
   type Job,
   type Project,
-} from "../../data/content";
+} from "../data/content";
 import Icon, { type IconName } from "./Icon";
 import { search } from "./search";
+import { readHash, useHash } from "./useHash";
 
 const FOCUS =
-  "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--accent-text)";
+  "focus-visible:outline-offset-1";
 const ROW = `flex min-h-11 items-center gap-3 rounded-lg px-2.5 py-1.5 transition-colors duration-150 hover:bg-white/8 ${FOCUS}`;
-
-/* The open item lives in the URL hash, so Back works and views can be linked. */
-function subscribeToHash(onChange: () => void) {
-  window.addEventListener("hashchange", onChange);
-  return () => window.removeEventListener("hashchange", onChange);
-}
-const readHash = () => window.location.hash.slice(1);
 
 function subscribeToClock(onChange: () => void) {
   const timer = setInterval(onChange, 5_000);
@@ -45,7 +39,8 @@ const readClock = () =>
   });
 
 export default function Launcher() {
-  const hash = useSyncExternalStore(subscribeToHash, readHash, () => "");
+  // The open item lives in the address, so Back works and views can be linked.
+  const hash = useHash();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -64,10 +59,12 @@ export default function Launcher() {
       view.current?.querySelector<HTMLElement>("h2")?.focus({
         preventScroll: true,
       });
-      view.current?.scrollIntoView({ block: "nearest" });
+      // Opened from a row further down: bring the top of the item into view.
+      if ((view.current?.getBoundingClientRect().top ?? 0) < 0)
+        view.current?.scrollIntoView();
     } else if (hash === "education") {
       document.getElementById("education")?.focus();
-    } else if (previous.current) {
+    } else if (!hash && previous.current) {
       view.current
         ?.querySelector<HTMLElement>(`a[href="#${previous.current}"]`)
         ?.focus();
@@ -149,7 +146,7 @@ export default function Launcher() {
           className="h-full min-w-0 flex-1 bg-transparent text-[17px] tracking-[-0.01em] outline-none placeholder:text-(--soft) sm:text-[19px]"
         />
         <span className="hidden items-center gap-1.5 text-xs text-(--soft) sm:flex">
-          <Key>Ctrl K</Key> or <Key>Alt Space</Key>
+          <Key>Ctrl K</Key>
         </span>
       </div>
 
@@ -159,7 +156,7 @@ export default function Launcher() {
           : ""}
       </p>
 
-      <div ref={view} className="mt-2.5 sm:mt-3">
+      <div ref={view} className="mt-2.5 scroll-mt-4 sm:mt-3">
         {searching ? (
           <div className="min-h-56">
             <div id="results" role="listbox" aria-label="Results">
@@ -248,6 +245,7 @@ function Cards() {
                 <span className="hidden text-[13px] text-(--soft) sm:block">
                   {p.tools.slice(0, 2).join(", ")}
                 </span>
+                <Icon name="next" size={14} className="text-(--soft)" />
               </a>
             </li>
           ))}
@@ -268,6 +266,7 @@ function Cards() {
                 {current.summary}
               </span>
             </span>
+            <Icon name="next" size={14} className="mt-1 text-(--soft)" />
           </a>
           <ul>
             {others.map((j) => (
@@ -282,6 +281,7 @@ function Cards() {
                       {j.partTime ? ", part-time" : ""}, {formatRange(j)}
                     </span>
                   </span>
+                  <Icon name="next" size={14} className="text-(--soft)" />
                 </a>
               </li>
             ))}
@@ -302,7 +302,7 @@ function Cards() {
         </Card>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-2 rounded-xl bg-white/5.5 px-1.5 py-1 lg:col-span-2">
+      <div className="flex flex-wrap items-center gap-x-2 rounded-xl bg-(--card) px-1.5 py-1 lg:col-span-2">
         {contact.map((c) => (
           <a
             key={c.id}
@@ -479,7 +479,7 @@ function Card({
     <section
       id={id}
       tabIndex={id ? -1 : undefined}
-      className="rounded-xl outline-none focus:bg-white/10 bg-white/5.5 px-1.5 pt-2.5 pb-2 last:flex-1"
+      className="rounded-xl outline-none focus:bg-white/10 bg-(--card) px-1.5 pt-2.5 pb-2 last:flex-1"
     >
       <h2 className="flex items-center gap-1.5 px-2.5 pb-1.5 text-[13px] font-semibold text-(--soft)">
         <Icon name={icon} size={14} /> {title}

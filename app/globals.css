@@ -7,14 +7,30 @@
   --ease-spring: cubic-bezier(0.2, 1.2, 0.35, 1);
 }
 
+/* Shared look: dark gray cards, hairlines, one blue accent. */
 :root {
+  --ground: #17181c;
+  --card: rgb(255 255 255 / 0.055);
+  --lift: rgb(255 255 255 / 0.08);
+  --rule: rgb(255 255 255 / 0.12);
+  --soft: rgb(235 235 245 / 0.66);
+  --bar: #85858f;
+  --accent: #0a6fd8;
+  --accent-text: #5aaeff;
   color-scheme: dark;
 }
 
 body {
-  background: #101013;
+  background: var(--ground);
   color: #f5f5f7;
   font-family: var(--font-sans);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
 }
 
 @keyframes panel-open {

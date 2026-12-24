@@ -5,7 +5,8 @@ import {
   formatRange,
   jobs,
   projects,
-} from "../../data/content";
+} from "../data/content";
+import { describeUse, toolHash, tools } from "./chart-data";
 import type { IconName } from "./Icon";
 
 export interface Item {
@@ -51,6 +52,30 @@ export const items: Item[] = [
     href: c.href,
     words: ["contact"],
   })),
+  ...tools.map((t) => ({
+    id: toolHash(t.name),
+    icon: "grid" as const,
+    name: t.name,
+    detail: `Used in ${describeUse(t)}`,
+    href: `#${toolHash(t.name)}`,
+    words: ["tool"],
+  })),
+  {
+    id: "timeline-link",
+    icon: "clock",
+    name: "Timeline",
+    detail: "Jobs and degrees by year",
+    href: "#timeline",
+    words: ["work", "experience", "education"],
+  },
+  {
+    id: "tools-link",
+    icon: "grid",
+    name: "Tools by project",
+    detail: "What each project is made with",
+    href: "#tools",
+    words: ["skills", "stack"],
+  },
 ];
 
 export interface Result extends Item {

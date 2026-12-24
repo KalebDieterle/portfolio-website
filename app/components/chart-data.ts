@@ -5,7 +5,7 @@ import {
   type Education,
   type Job,
   type YearMonth,
-} from "../../data/content";
+} from "../data/content";
 
 /** One stretch of a bar. Percentages of the whole time axis. */
 export interface Segment {
@@ -114,6 +114,10 @@ export const tools: ToolUse[] = [
   .sort((a, b) => b.projects + b.jobs - (a.projects + a.jobs));
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** Address of a tool in the grid, e.g. #tool-sql-server. */
+export const toolHash = (name: string) =>
+  `tool-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
 export function describeUse(tool: ToolUse): string {
   const parts = [];
