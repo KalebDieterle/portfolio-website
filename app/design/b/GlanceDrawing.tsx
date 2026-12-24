@@ -51,7 +51,7 @@ export default function GlanceDrawing({ flow }: { flow: string[] }) {
       <button
         type="button"
         aria-pressed={open}
-        aria-label={`${shortcut}: show the panel in the drawing`}
+        aria-label={`${shortcut.replace("+", " ")}: show the panel in the drawing`}
         onClick={() => setOpen((v) => !v)}
         className="group mx-auto mt-8 grid w-full max-w-[420px] cursor-pointer grid-cols-[72px_1fr] gap-3 rounded-xl outline-offset-4 focus-visible:outline-2 focus-visible:outline-[#c8370f]"
       >
