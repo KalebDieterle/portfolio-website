@@ -38,7 +38,7 @@ function Links({ project }: { project: Project }) {
     <p className="flex flex-wrap gap-x-7">
       <Link
         href={`/projects/${project.slug}`}
-        aria-label={`More about ${project.name}`}
+        aria-label={`How it works: ${project.name}`}
         className={textLink}
       >
         How it works
@@ -136,7 +136,7 @@ function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
   return (
     <h2
       id={id}
-      className="scroll-mt-20 text-[32px] font-semibold leading-tight tracking-[-0.03em] sm:text-[40px]"
+      className="text-[32px] font-semibold leading-tight tracking-[-0.03em] sm:text-[40px]"
     >
       {children}
     </h2>
@@ -157,7 +157,7 @@ export default function DesignB() {
       className={`${hanken.className} min-h-screen bg-white text-[17px] leading-relaxed text-[#1d1d1f] [color-scheme:light]`}
     >
       {/* The site body is dark; this page is not. */}
-      <style>{`html,body{background:#fff;color-scheme:light}`}</style>
+      <style>{`html,body{background:#fff;color-scheme:light}html{scroll-padding:72px 0 16px}`}</style>
       <a
         href="#main"
         className="sr-only z-20 rounded-xl bg-[#1d1d1f] px-5 py-3 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:m-0 focus:px-5 focus:py-3"
@@ -201,7 +201,7 @@ export default function DesignB() {
         </div>
 
         <section aria-labelledby="projects">
-          <h2 id="projects" className="sr-only scroll-mt-14">
+          <h2 id="projects" className="sr-only">
             Projects
           </h2>
 
@@ -366,7 +366,7 @@ export default function DesignB() {
 
       <footer className="bg-[#c8370f] text-white">
         <div className={`${wrap} py-16 sm:py-24`}>
-          <h2 id="contact" className="scroll-mt-20 text-[20px] font-medium">
+          <h2 id="contact" className="text-[20px] font-medium">
             Contact
           </h2>
           {email && (

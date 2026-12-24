@@ -22,12 +22,6 @@ export default function DesignA() {
       style={theme}
       className="relative isolate min-h-dvh overflow-x-clip bg-[#17181c]"
     >
-      <a
-        href="#main"
-        className="sr-only z-10 rounded-lg bg-white px-4 py-3 text-black focus:not-sr-only focus:absolute focus:top-3 focus:left-3"
-      >
-        Skip to content
-      </a>
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 hidden overflow-hidden lg:block"
@@ -45,7 +39,6 @@ export default function DesignA() {
         ))}
       </div>
       <main
-        id="main"
         className="mx-auto max-w-[1000px] px-3 pt-9 pb-10 sm:px-6 lg:pt-[max(40px,calc(50vh-400px))]"
       >
         <header className="mb-6 px-2 lg:mb-8">

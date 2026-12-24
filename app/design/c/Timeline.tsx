@@ -131,12 +131,14 @@ function Detail({ entry, heading }: { entry: Entry; heading: boolean }) {
 
 function Row({
   entry,
+  wide,
   selected,
   open,
   markYear,
   onSelect,
 }: {
   entry: Entry;
+  wide: boolean;
   selected: boolean;
   open: boolean;
   markYear?: number;
@@ -149,7 +151,8 @@ function Row({
     <li className="border-t border-(--rule)">
       <button
         type="button"
-        aria-pressed={selected}
+        aria-pressed={wide ? selected : undefined}
+        aria-expanded={wide ? undefined : open}
         onClick={onSelect}
         className={`group -mx-3 grid w-[calc(100%+24px)] cursor-pointer px-3 md:mx-0 md:w-full md:px-0 gap-x-6 text-left transition-colors duration-[240ms] md:grid-cols-[15rem_minmax(0,1fr)] ${
           selected ? "bg-(--lift)" : "hover:bg-(--lift)/50"
@@ -219,6 +222,7 @@ export default function Timeline() {
         {items.map((e) => (
           <Row
             key={e.id}
+            wide={wide}
             entry={e}
             selected={e.id === selectedId}
             open={e.id === picked}

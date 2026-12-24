@@ -71,8 +71,7 @@ function Matrix() {
         </colgroup>
         <thead>
           <tr>
-            <th
-              scope="col"
+            <td
               className="pr-4 pb-3 pl-3 text-left align-bottom text-[15px] font-normal"
             >
               <span aria-live="polite">
@@ -87,7 +86,7 @@ function Matrix() {
                   "Choose a tool"
                 )}
               </span>
-            </th>
+            </td>
             {tools.map((t) => (
               <th
                 key={t.name}

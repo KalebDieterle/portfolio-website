@@ -23,7 +23,7 @@ import Icon, { type IconName } from "./Icon";
 import { search } from "./search";
 
 const FOCUS =
-  "outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--accent-text)";
+  "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--accent-text)";
 const ROW = `flex min-h-11 items-center gap-3 rounded-lg px-2.5 py-1.5 transition-colors duration-150 hover:bg-white/8 ${FOCUS}`;
 
 /* The open item lives in the URL hash, so Back works and views can be linked. */
@@ -80,7 +80,6 @@ export default function Launcher() {
       const typing =
         e.target instanceof HTMLElement && e.target.matches("input, textarea");
       const isShortcut =
-        (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey) ||
         (e.code === "Space" && e.altKey) ||
         (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey));
       if (isShortcut) {
@@ -107,12 +106,14 @@ export default function Launcher() {
       return;
     }
     if (!results.length) return;
-    if (e.key === "ArrowDown") {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      setSelected((selected + 1) % results.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSelected((selected - 1 + results.length) % results.length);
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      const next = (selected + step + results.length) % results.length;
+      setSelected(next);
+      document
+        .getElementById(`result-${next}`)
+        ?.scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter") {
       e.preventDefault();
       document.getElementById(`result-${selected}`)?.click();
@@ -148,7 +149,7 @@ export default function Launcher() {
           className="h-full min-w-0 flex-1 bg-transparent text-[17px] tracking-[-0.01em] outline-none placeholder:text-(--soft) sm:text-[19px]"
         />
         <span className="hidden items-center gap-1.5 text-xs text-(--soft) sm:flex">
-          <Key>/</Key> or <Key>Alt Space</Key>
+          <Key>Ctrl K</Key> or <Key>Alt Space</Key>
         </span>
       </div>
 
@@ -172,7 +173,14 @@ export default function Launcher() {
                   href={r.href}
                   {...externalProps(r.href)}
                   onMouseMove={() => setSelected(i)}
-                  onClick={() => changeQuery("")}
+                  onClick={() => {
+                    changeQuery("");
+                    // Already open: the hash won't change, so move focus here.
+                    if (r.href === `#${openId}`)
+                      requestAnimationFrame(() =>
+                        view.current?.querySelector("h2")?.focus(),
+                      );
+                  }}
                   className="group flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 aria-selected:bg-(--accent)"
                 >
                   <Icon
