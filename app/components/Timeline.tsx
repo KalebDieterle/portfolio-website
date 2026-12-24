@@ -5,7 +5,8 @@ import { formatDate, formatRange } from "../data/content";
 import {
   degreeEntries,
   jobEntries,
-  jobsInYear,
+  hasInexactDates,
+  jobsHeldAt,
   years,
   type Entry,
 } from "./chart-data";
@@ -113,9 +114,9 @@ function Detail({ entry, heading }: { entry: Entry; heading: boolean }) {
         </>
       ) : (
         <>
-          <p>Jobs held that year:</p>
+          <p>Jobs at the time:</p>
           <ul className="mt-3 border-b border-(--rule)">
-            {jobsInYear(entry.degree.finished.year).map((j) => (
+            {jobsHeldAt(entry.degree.finished).map((j) => (
               <li key={j.id} className="border-t border-(--rule) py-2">
                 {j.company}
                 <span className="text-(--soft)">, {j.role}</span>
@@ -172,24 +173,36 @@ function Row({
           className="relative mt-2 block h-12 md:mt-0 md:h-auto md:min-h-16"
         >
           <YearLines markYear={markYear} />
-          {entry.segments.map((s, i) => (
-            <span
-              key={s.left}
-              className={`absolute top-1/2 -translate-y-1/2 transition-[height,color] duration-[240ms] ease-spring ${
-                selected ? "h-7 text-(--accent-text)" : "h-5 text-(--bar)"
-              } ${s.exact ? "bg-current" : `border border-current ${HATCH}`}`}
-              style={{
-                left: `${s.left}%`,
-                width: `${s.width}%`,
-                ...(ongoing && i === last
-                  ? {
-                      clipPath:
-                        "polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%)",
-                    }
-                  : {}),
-              }}
-            />
-          ))}
+          {entry.segments.map((s, i) =>
+            entry.type === "degree" && s.exact ? (
+              <span
+                key={s.left}
+                className={`absolute top-1/2 size-3.5 -translate-1/2 rotate-45 rounded-[3px] transition duration-[240ms] ease-spring ${
+                  selected
+                    ? "scale-[1.35] bg-(--accent-text)"
+                    : "bg-(--bar)"
+                }`}
+                style={{ left: `${s.left + s.width}%` }}
+              />
+            ) : (
+              <span
+                key={s.left}
+                className={`absolute top-1/2 -translate-y-1/2 transition-[height,color] duration-[240ms] ease-spring ${
+                  selected ? "h-7 text-(--accent-text)" : "h-5 text-(--bar)"
+                } ${s.exact ? "bg-current" : `border border-current ${HATCH}`}`}
+                style={{
+                  left: `${s.left}%`,
+                  width: `${s.width}%`,
+                  ...(ongoing && i === last
+                    ? {
+                        clipPath:
+                          "polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%)",
+                      }
+                    : {}),
+                }}
+              />
+            ),
+          )}
         </span>
       </button>
       {open && (
@@ -210,7 +223,9 @@ export default function Timeline() {
   const selectedId = picked ?? (wide ? entries[0].id : null);
   const selected = entries.find((e) => e.id === selectedId) ?? entries[0];
   const markYear =
-    picked && selected.type === "degree"
+    picked &&
+    selected.type === "degree" &&
+    !selected.degree.finished.month
       ? selected.degree.finished.year
       : undefined;
 
@@ -249,21 +264,30 @@ export default function Timeline() {
         <ul className="mt-4 flex flex-wrap gap-x-7 gap-y-2 text-sm text-(--soft)">
           <li className="flex items-center gap-2.5">
             <span aria-hidden className="h-3.5 w-8 bg-(--bar)" />
-            Known dates
+            Job
           </li>
-          <li className="flex items-center gap-2.5">
-            <span
-              aria-hidden
-              className={`h-3.5 w-8 border border-(--bar) text-(--bar) ${HATCH}`}
-            />
-            Sometime in that year
-          </li>
+          {hasInexactDates && (
+            <li className="flex items-center gap-2.5">
+              <span
+                aria-hidden
+                className={`h-3.5 w-8 border border-(--bar) text-(--bar) ${HATCH}`}
+              />
+              Sometime in that year
+            </li>
+          )}
           <li className="flex items-center gap-2.5">
             <span
               aria-hidden
               className="h-3.5 w-8 bg-(--bar) [clip-path:polygon(0_0,75%_0,100%_50%,75%_100%,0_100%)]"
             />
             Still there
+          </li>
+          <li className="flex items-center gap-2.5">
+            <span
+              aria-hidden
+              className="mx-1 size-3 rotate-45 rounded-[3px] bg-(--bar)"
+            />
+            Degree finished
           </li>
         </ul>
       </div>

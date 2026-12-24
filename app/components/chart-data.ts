@@ -87,12 +87,18 @@ export const degreeEntries: Entry[] = education.map((degree) => {
   };
 });
 
-/** Jobs held at some point in the given year. */
-export function jobsInYear(year: number): Job[] {
+/** Jobs held at a date. Where a month is unknown, the whole year counts. */
+export function jobsHeldAt(date: YearMonth): Job[] {
+  const first = (d: YearMonth) => d.year * 12 + (d.month ?? 1);
+  const last = (d: YearMonth) => d.year * 12 + (d.month ?? 12);
   return jobs.filter(
-    (j) => j.start.year <= year && (!j.end || j.end.year >= year),
+    (j) =>
+      first(j.start) <= last(date) && (!j.end || last(j.end) >= first(date)),
   );
 }
+
+/** Whether any date lacks its month, so the chart needs to explain hatching. */
+export const hasInexactDates = allDates.some((d) => !d.month);
 
 export const jobsWithTools = jobs.filter((j) => j.tools.length > 0);
 

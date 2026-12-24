@@ -146,9 +146,9 @@ export const jobs: Job[] = [
     id: "fedex",
     company: "FedEx Freight",
     role: "Team Lead",
-    start: { year: 2022 },
-    end: { year: 2026 },
-    summary: "Led a dock team while finishing two degrees.",
+    start: { year: 2022, month: 9 },
+    end: { year: 2026, month: 5 },
+    summary: "Worked here while finishing two degrees.",
     points: [],
     tools: [],
   },
@@ -160,13 +160,13 @@ export const education: Education[] = [
     id: "culver-stockton",
     school: "Culver-Stockton College",
     degree: "B.S. Computer and Data Science",
-    finished: { year: 2026 },
+    finished: { year: 2026, month: 5 },
   },
   {
     id: "john-wood",
     school: "John Wood Community College",
     degree: "A.A., Computer Science focus",
-    finished: { year: 2024 },
+    finished: { year: 2024, month: 5 },
   },
 ];
 
@@ -291,8 +291,15 @@ export const projects: Project[] = [
       "CRM data now comes from the API instead of a web page. The code is private.",
     flow: ["CRM API", "Python", "Meeting material"],
     tools: ["Python", "REST APIs"],
-    screenshots: [],
-    missingScreenshot: "App window",
+    screenshots: [
+      {
+        src: "/images/prl-automation/app-censored.webp",
+        width: 978,
+        height: 533,
+        alt: "App window with buttons for each step of the workflow, and settings fields whose contents are covered with gray bars.",
+        caption: "The app window. File paths and other private details are covered.",
+      },
+    ],
   },
   {
     slug: "job-market-analytics",
