@@ -16,6 +16,7 @@ import {
   formatRange,
   jobs,
   projects,
+  type FlowKind,
   type Job,
   type Project,
 } from "../data/content";
@@ -38,7 +39,7 @@ const readClock = () =>
     minute: "2-digit",
   });
 
-export default function Launcher() {
+export default function Launcher({ bold = false }: { bold?: boolean }) {
   // The open item lives in the address, so Back works and views can be linked.
   const hash = useHash();
   const [query, setQuery] = useState("");
@@ -215,19 +216,20 @@ export default function Launcher() {
             {job ? <JobView job={job} /> : null}
           </div>
         ) : (
-          <Cards />
+          <Cards bold={bold} />
         )}
       </div>
     </div>
   );
 }
 
-function Cards() {
+function Cards({ bold }: { bold: boolean }) {
   const time = useSyncExternalStore(subscribeToClock, readClock, () => "");
   const [current, ...others] = jobs;
   return (
     <div className="grid gap-2.5 sm:gap-3 lg:grid-cols-[1.25fr_1fr]">
-      <Card icon="project" title="Projects">
+      {bold && <ProjectTable />}
+      <Card icon="project" title="Projects" hidden={bold}>
         <ul>
           {projects.map((p) => (
             <li key={p.slug}>
@@ -251,7 +253,13 @@ function Cards() {
         </ul>
       </Card>
 
-      <div className="flex flex-col gap-2.5 sm:gap-3">
+      <div
+        className={
+          bold
+            ? "grid gap-2.5 sm:gap-3 lg:col-span-2 lg:grid-cols-[1.4fr_1fr]"
+            : "flex flex-col gap-2.5 sm:gap-3"
+        }
+      >
         <Card icon="work" title="Work">
           <a href={`#${current.id}`} className={`${ROW} items-start py-2`}>
             <span className="min-w-0 flex-1">
@@ -323,6 +331,56 @@ function Cards() {
         </span>
       </div>
     </div>
+  );
+}
+
+/** Projects as rows: what each one reads, keeps and produces, taken from its flow. */
+function ProjectTable() {
+  const labels = (p: Project, kind: FlowKind) =>
+    p.flow?.nodes.filter((n) => n.kind === kind).map((n) => n.label) ?? [];
+  const cell = "font-mono text-[12.5px] leading-snug text-white/75";
+  const columns = "lg:grid-cols-[1.25fr_1fr_1fr_1.15fr_14px] lg:gap-x-4";
+  return (
+    <section className="rounded-xl bg-(--card) px-1.5 pt-2.5 pb-2 lg:col-span-2">
+      <div
+        className={`px-2.5 pb-1.5 text-[13px] text-(--soft) lg:grid ${columns}`}
+      >
+        <h2 className="flex items-center gap-1.5 font-semibold">
+          <Icon name="project" size={14} /> Projects
+        </h2>
+        {["Reads", "Stores", "Output"].map((h) => (
+          <span key={h} aria-hidden className="hidden lg:block">
+            {h}
+          </span>
+        ))}
+      </div>
+      <ul className="divide-y divide-(--rule) border-t border-(--rule)">
+        {projects.map((p) => (
+          <li key={p.slug}>
+            <a
+              href={`#${p.slug}`}
+              className={`grid min-h-13 grid-cols-[minmax(0,1fr)_14px] items-center gap-x-3 px-2.5 py-2 transition-colors duration-150 hover:bg-white/8 ${columns} ${FOCUS}`}
+            >
+              <span>
+                <span className="block text-[15px] font-medium">{p.name}</span>
+                <span className="block text-[13px] text-(--soft)">
+                  {p.kind}
+                </span>
+              </span>
+              {(["source", "table", "output"] as const).map((kind) => (
+                <span key={kind} className={`${cell} hidden lg:block`}>
+                  <span className="sr-only">
+                    {{ source: "Reads", table: "Stores", output: "Output" }[kind]}:{" "}
+                  </span>
+                  {labels(p, kind).join(", ") || "-"}
+                </span>
+              ))}
+              <Icon name="next" size={14} className="text-(--soft)" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -481,13 +539,16 @@ function Card({
   icon,
   title,
   id,
+  hidden = false,
   children,
 }: {
   icon: IconName;
   title: string;
   id?: string;
+  hidden?: boolean;
   children: ReactNode;
 }) {
+  if (hidden) return null;
   return (
     <section
       id={id}

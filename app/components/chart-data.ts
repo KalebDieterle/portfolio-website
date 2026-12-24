@@ -98,7 +98,24 @@ export interface ToolUse {
   jobs: number;
 }
 
-/** Every tool, most used first; ties keep the order they appear in. */
+/** Data tools lead the grid. */
+const LEADING = [
+  "SQL",
+  "Python",
+  "PySpark",
+  "Azure Databricks",
+  "SQL Server",
+  "DuckDB",
+  "Postgres",
+  "Microsoft Fabric",
+  "Power BI",
+];
+const rank = (name: string) => {
+  const i = LEADING.indexOf(name);
+  return i < 0 ? LEADING.length : i;
+};
+
+/** Data tools first, then the most used; ties keep the order they appear in. */
 export const tools: ToolUse[] = [
   ...new Set([...projects, ...jobsWithTools].flatMap((x) => x.tools)),
 ]
@@ -107,7 +124,11 @@ export const tools: ToolUse[] = [
     projects: projects.filter((p) => p.tools.includes(name)).length,
     jobs: jobsWithTools.filter((j) => j.tools.includes(name)).length,
   }))
-  .sort((a, b) => b.projects + b.jobs - (a.projects + a.jobs));
+  .sort(
+    (a, b) =>
+      rank(a.name) - rank(b.name) ||
+      b.projects + b.jobs - (a.projects + a.jobs),
+  );
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 

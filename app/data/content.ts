@@ -41,6 +41,36 @@ export interface Screenshot {
   caption: string;
 }
 
+export type FlowKind = "source" | "step" | "table" | "output";
+
+export interface FlowNode {
+  id: string;
+  label: string;
+  kind: FlowKind;
+  /** One plain line. General names only for private projects. */
+  note: string;
+  /** Position: how far along the flow, then which lane. Lanes can be fractions. */
+  at: [stage: number, lane: number];
+}
+
+export interface Flow {
+  nodes: FlowNode[];
+  /** Pairs of node ids, in the direction the data moves. */
+  edges: [from: string, to: string][];
+}
+
+export interface Column {
+  name: string;
+  type: string;
+  /** The primary key, or the table this column points to. */
+  key?: "primary" | string;
+}
+
+export interface Table {
+  name: string;
+  columns: Column[];
+}
+
 export interface Project {
   slug: string;
   name: string;
@@ -50,8 +80,8 @@ export interface Project {
   summary: string;
   /** What it does, one short phrase each. Leave empty rather than repeat the summary. */
   features: string[];
-  /** Order data or work moves through it, where that says something. */
-  flow?: string[];
+  /** How data moves through it. Left out when there is none to speak of. */
+  flow?: Flow;
   status: string;
   tools: string[];
   /** Public repo. Left out when the code is private. */
@@ -163,24 +193,142 @@ export const education: Education[] = [
 
 export const projects: Project[] = [
   {
-    slug: "glance",
-    name: "Glance",
-    kind: "Windows launcher",
+    slug: "skyblock-pricing",
+    name: "SkyBlock pricing engine",
+    kind: "Pricing and trade ledger",
     summary:
-      "Launcher and control center for Windows.",
+      "Prices items from a live auction feed and keeps a trade ledger, for the Minecraft game mode SkyBlock.",
     features: [
-      "Search panel, opened with Alt+Space",
-      "Live cards",
+      "Live auction feed",
+      "Trade ledger",
+      "Java mod",
+      "Pricing changes tested against past sales before release",
     ],
+    flow: {
+      nodes: [
+        { id: "auctions", label: "Auction house", kind: "source", at: [0, 0], note: "Live auction data from the game’s public API." },
+        { id: "bazaar", label: "Bazaar", kind: "source", at: [0, 1], note: "Current buy and sell offers for bulk goods." },
+        { id: "mod", label: "Java mod", kind: "source", at: [0, 2], note: "Sends each completed trade from the game." },
+        { id: "recorder", label: "Recorder", kind: "step", at: [1, 0.5], note: "Python service that polls the feeds and writes them in batches." },
+        { id: "history", label: "Market history", kind: "table", at: [2, 0.5], note: "Parquet files split by date, read through DuckDB." },
+        { id: "ledger", label: "Trade ledger", kind: "table", at: [2, 2], note: "Every buy and sale, with fees and profit worked out from it." },
+        { id: "replay", label: "Replay test", kind: "step", at: [3, 0], note: "A pricing change is run against past sales before release." },
+        { id: "pricing", label: "Pricing engine", kind: "step", at: [3, 1], note: "Works out what an item is worth from the recorded market." },
+        { id: "panel", label: "In-game panel", kind: "output", at: [4, 0.5], note: "The mod shows prices beside the trade window." },
+        { id: "dashboard", label: "Dashboard", kind: "output", at: [4, 1.5], note: "Prices, trades and profit in the browser." },
+      ],
+      edges: [
+        ["auctions", "recorder"],
+        ["bazaar", "recorder"],
+        ["recorder", "history"],
+        ["mod", "ledger"],
+        ["history", "pricing"],
+        ["history", "replay"],
+        ["pricing", "panel"],
+        ["pricing", "dashboard"],
+        ["ledger", "dashboard"],
+      ],
+    },
     status: "Private code",
-    tools: ["Tauri", "Rust", "Svelte"],
+    tools: ["Python", "DuckDB", "Java"],
     screenshots: [
       {
-        src: "/images/glance/panel.webp",
-        width: 2000,
-        height: 1360,
-        alt: "Glance panel: a search box on top, with cards for projects, the next deadline, a laptop, trades and a quick note.",
-        caption: "Sample data",
+        src: "/images/skyblock/ledger.webp",
+        width: 3000,
+        height: 1034,
+        alt: "Trade ledger: total profit, a chart of profit over two weeks, and figures for trades closed and best and worst day.",
+        caption: "Trade ledger, sample data",
+      },
+    ],
+  },
+  {
+    slug: "job-market-analytics",
+    name: "Job Market Analytics",
+    kind: "Senior capstone",
+    summary:
+      "Dashboard of skills, salaries, companies and locations, built from job postings.",
+    features: [
+      "Imports postings from the Adzuna API into Postgres",
+      "Pages for roles, skills, companies, locations and trends",
+      "Salary predictor with a low, middle and high estimate",
+      "Browser tests with Playwright",
+    ],
+    flow: {
+      nodes: [
+        { id: "adzuna", label: "Adzuna API", kind: "source", at: [0, 1], note: "Job postings, requested by role." },
+        { id: "import", label: "Daily import", kind: "step", at: [1, 1], note: "A scheduled TypeScript job that removes duplicates and pulls out skills." },
+        { id: "postings", label: "postings", kind: "table", at: [2, 0], note: "One row per job posting." },
+        { id: "companies", label: "companies", kind: "table", at: [2, 1], note: "One row per company, with its location." },
+        { id: "job_skills", label: "job_skills", kind: "table", at: [2, 2], note: "Links each posting to the skills it asks for." },
+        { id: "train", label: "Weekly training", kind: "step", at: [3, 1.5], note: "Retrains the LightGBM salary models from the database." },
+        { id: "dashboard", label: "Dashboard", kind: "output", at: [4, 0.5], note: "Next.js pages for roles, skills, companies, locations and trends." },
+        { id: "predictor", label: "Salary predictor", kind: "output", at: [4, 1.5], note: "FastAPI service that returns a low, middle and high estimate." },
+      ],
+      edges: [
+        ["adzuna", "import"],
+        ["import", "postings"],
+        ["import", "companies"],
+        ["import", "job_skills"],
+        ["postings", "train"],
+        ["companies", "train"],
+        ["job_skills", "train"],
+        ["postings", "dashboard"],
+        ["companies", "dashboard"],
+        ["job_skills", "dashboard"],
+        ["train", "predictor"],
+      ],
+    },
+    status: "Public code. The hosted version was taken down in October 2026.",
+    tools: ["TypeScript", "Next.js", "Postgres", "Python", "FastAPI", "LightGBM"],
+    repoUrl: "https://github.com/KalebDieterle/job-postings-analysis-app",
+    screenshots: [
+      {
+        src: "/images/job-market/overview-crop.webp",
+        width: 1904,
+        height: 722,
+        alt: "Dashboard home page: a menu on the left, and totals for job postings, median salary, companies and skills.",
+        caption: "Home page, earlier version",
+      },
+    ],
+  },
+  {
+    slug: "wynncraft-deal-finder",
+    name: "Wynncraft deal finder",
+    kind: "Trade-market tool",
+    summary:
+      "Finds deals on the trade market in Wynncraft, an online game built in Minecraft.",
+    features: [],
+    flow: {
+      nodes: [
+        { id: "api", label: "Market API", kind: "source", at: [0, 0.5], note: "Trade-market listings from a public API." },
+        { id: "mod", label: "Java mod", kind: "source", at: [0, 2], note: "Reads the market pages and trades seen in game." },
+        { id: "collector", label: "Collector", kind: "step", at: [1, 0.5], note: "Pulls new listings on a schedule and backs off after errors." },
+        { id: "listings", label: "Listings", kind: "table", at: [2, 0.5], note: "Every listing seen, stored in DuckDB." },
+        { id: "trades", label: "Trades", kind: "table", at: [2, 2], note: "Buys, listings and sales." },
+        { id: "model", label: "Price model", kind: "step", at: [3, 0.5], note: "Estimates what each listed item would resell for." },
+        { id: "panel", label: "In-game panel", kind: "output", at: [4, 0], note: "Marks deals on the trade-market page." },
+        { id: "dashboard", label: "Dashboard", kind: "output", at: [4, 1.5], note: "Deals, trades and market pages in the browser." },
+      ],
+      edges: [
+        ["api", "collector"],
+        ["collector", "listings"],
+        ["mod", "listings"],
+        ["mod", "trades"],
+        ["listings", "model"],
+        ["model", "panel"],
+        ["model", "dashboard"],
+        ["trades", "dashboard"],
+      ],
+    },
+    status: "Private code",
+    tools: ["Python", "DuckDB", "Java"],
+    screenshots: [
+      {
+        src: "/images/wynncraft/trades.webp",
+        width: 2560,
+        height: 1010,
+        alt: "Trades page: profit made so far, a chart of profit by sale, and a form to add a trade.",
+        caption: "Trades page, sample data",
       },
     ],
   },
@@ -197,7 +345,25 @@ export const projects: Project[] = [
       "Cost estimate before clips are sent, and a budget cap",
       "Saved results, so the same judgment is not paid for twice",
     ],
-    flow: ["Clip folder", "Gemini", "Review", "Video"],
+    flow: {
+      nodes: [
+        { id: "clips", label: "Clip folder", kind: "source", at: [0, 1], note: "Replays saved while playing. The originals are never changed." },
+        { id: "copy", label: "480p copy", kind: "step", at: [1, 1], note: "A small copy of each clip is made for judging." },
+        { id: "gemini", label: "Gemini", kind: "step", at: [2, 1], note: "Watches and listens to each clip and scores the moments in it." },
+        { id: "saved", label: "Saved judgments", kind: "table", at: [3, 1], note: "Results are kept on the PC, so a rerun does not pay for them again." },
+        { id: "review", label: "Review", kind: "step", at: [4, 1], note: "Each moment is kept, cut or trimmed by hand." },
+        { id: "video", label: "Video", kind: "output", at: [5, 0.5], note: "Rendered from the original, full-quality clips." },
+        { id: "timeline", label: "Resolve timeline", kind: "output", at: [5, 1.5], note: "A DaVinci Resolve timeline for further editing." },
+      ],
+      edges: [
+        ["clips", "copy"],
+        ["copy", "gemini"],
+        ["gemini", "saved"],
+        ["saved", "review"],
+        ["review", "video"],
+        ["review", "timeline"],
+      ],
+    },
     status: "Released for Windows. MIT License.",
     tools: ["Python", "Gemini API", "FFmpeg"],
     repoUrl: "https://github.com/KalebDieterle/auto-clip-compiler",
@@ -228,50 +394,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "skyblock-pricing",
-    name: "SkyBlock pricing engine",
-    kind: "Pricing and trade ledger",
-    summary:
-      "Prices items from a live auction feed and keeps a trade ledger, for the Minecraft game mode SkyBlock.",
-    features: [
-      "Live auction feed",
-      "Trade ledger",
-      "Java mod",
-      "Pricing changes tested against past sales before release",
-    ],
-    flow: ["Auction feed", "Pricing engine", "Test on past sales", "Release"],
-    status: "Private code",
-    tools: ["Python", "DuckDB", "Java"],
-    screenshots: [
-      {
-        src: "/images/skyblock/ledger.webp",
-        width: 3000,
-        height: 1034,
-        alt: "Trade ledger: total profit, a chart of profit over two weeks, and figures for trades closed and best and worst day.",
-        caption: "Trade ledger, sample data",
-      },
-    ],
-  },
-  {
-    slug: "wynncraft-deal-finder",
-    name: "Wynncraft deal finder",
-    kind: "Trade-market tool",
-    summary:
-      "Finds deals on the trade market in Wynncraft, an online game built in Minecraft.",
-    features: [],
-    status: "Private code",
-    tools: ["Python", "DuckDB", "Java"],
-    screenshots: [
-      {
-        src: "/images/wynncraft/trades.webp",
-        width: 2560,
-        height: 1010,
-        alt: "Trades page: profit made so far, a chart of profit by sale, and a form to add a trade.",
-        caption: "Trades page, sample data",
-      },
-    ],
-  },
-  {
     slug: "prl-automation",
     name: "PRL Automation",
     kind: "Client work",
@@ -280,6 +402,17 @@ export const projects: Project[] = [
     features: [
       "Data from an authenticated CRM API, replacing browser scraping",
     ],
+    flow: {
+      nodes: [
+        { id: "crm", label: "CRM API", kind: "source", at: [0, 1], note: "Read through an authenticated API." },
+        { id: "python", label: "Python", kind: "step", at: [1, 1], note: "Collects the data and prepares the files." },
+        { id: "material", label: "Meeting material", kind: "output", at: [2, 1], note: "Ready for the client meeting." },
+      ],
+      edges: [
+        ["crm", "python"],
+        ["python", "material"],
+      ],
+    },
     status: "Private code",
     tools: ["Python", "REST APIs"],
     screenshots: [
@@ -293,29 +426,63 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "job-market-analytics",
-    name: "Job Market Analytics",
-    kind: "Senior capstone",
+    slug: "glance",
+    name: "Glance",
+    kind: "Windows launcher",
     summary:
-      "Dashboard of skills, salaries, companies and locations, built from job postings.",
+      "Launcher and control center for Windows.",
     features: [
-      "Imports postings from the Adzuna API into Postgres",
-      "Pages for roles, skills, companies, locations and trends",
-      "Salary predictor with a low, middle and high estimate",
-      "Browser tests with Playwright",
+      "Search panel, opened with Alt+Space",
+      "Live cards",
     ],
-    flow: ["Adzuna API", "Postgres", "Salary model", "Dashboard"],
-    status: "Public code. The hosted version was taken down in October 2026.",
-    tools: ["TypeScript", "Next.js", "Postgres", "Python", "FastAPI", "LightGBM"],
-    repoUrl: "https://github.com/KalebDieterle/job-postings-analysis-app",
+    status: "Private code",
+    tools: ["Tauri", "Rust", "Svelte"],
     screenshots: [
       {
-        src: "/images/job-market/overview-crop.webp",
-        width: 1904,
-        height: 722,
-        alt: "Dashboard home page: a menu on the left, and totals for job postings, median salary, companies and skills.",
-        caption: "Home page, earlier version",
+        src: "/images/glance/panel.webp",
+        width: 2000,
+        height: 1360,
+        alt: "Glance panel: a search box on top, with cards for projects, the next deadline, a laptop, trades and a quick note.",
+        caption: "Sample data",
       },
+    ],
+  },
+];
+
+/** Selected columns from the public schema of Job Market Analytics. */
+export const jobMarketTables: Table[] = [
+  {
+    name: "postings",
+    columns: [
+      { name: "job_id", type: "text", key: "primary" },
+      { name: "company_id", type: "text", key: "companies" },
+      { name: "title", type: "text" },
+      { name: "location", type: "text" },
+      { name: "yearly_med_salary", type: "integer" },
+      { name: "listed_time", type: "timestamp" },
+    ],
+  },
+  {
+    name: "companies",
+    columns: [
+      { name: "company_id", type: "text", key: "primary" },
+      { name: "name", type: "text" },
+      { name: "city", type: "text" },
+      { name: "country", type: "text" },
+    ],
+  },
+  {
+    name: "job_skills",
+    columns: [
+      { name: "job_id", type: "text", key: "postings" },
+      { name: "skill_abr", type: "text", key: "skills" },
+    ],
+  },
+  {
+    name: "skills",
+    columns: [
+      { name: "skill_abr", type: "text", key: "primary" },
+      { name: "skill_name", type: "text" },
     ],
   },
 ];

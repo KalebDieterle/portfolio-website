@@ -27,6 +27,8 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. Fonts load throug
 - All facts and project copy live in [app/data/content.ts](app/data/content.ts), typed and free of styling. To change what the site says, edit only this file. Unknown facts are left out as missing optional fields, never guessed.
 - [app/projects/[slug]/page.tsx](app/projects/[slug]/page.tsx) renders one static page per project, with its own metadata and social preview image.
 - [app/page.tsx](app/page.tsx) is the home page: a launcher panel modelled on Glance ([app/components/Launcher.tsx](app/components/Launcher.tsx)), then a timeline of jobs and degrees and a project-by-tool grid. The chart geometry is derived from content.ts in [app/components/chart-data.ts](app/components/chart-data.ts). A date without a month is drawn hatched, with a legend entry.
+- Data flow drawings come from each project's `flow` in content.ts and are drawn by [app/components/FlowDiagram.tsx](app/components/FlowDiagram.tsx). They must match how the project really works; private projects use general names only.
+- [app/look-2/](app/look-2/) is a draft home page for comparison. Remove it once a look is chosen.
 - The open launcher item and the chosen tool live in the URL hash ([app/components/useHash.ts](app/components/useHash.ts)), so Back and direct links work.
 
 ## Styling

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import FlowDiagram from "../../components/FlowDiagram";
 import Icon from "../../components/Icon";
 import { getProject, projects, type Screenshot } from "../../data/content";
 
@@ -90,22 +91,6 @@ export default async function ProjectPage({ params }: Props) {
               </ul>
             </Part>
           )}
-          {project.flow && (
-            <Part title="Steps">
-              <ol className="flex flex-wrap items-center gap-2">
-                {project.flow.map((step, i) => (
-                  <li key={step} className="flex items-center gap-2">
-                    <span className="rounded-lg bg-(--lift) px-3 py-1.5 text-[15px]">
-                      {step}
-                    </span>
-                    {i < project.flow!.length - 1 && (
-                      <Icon name="next" size={14} className="text-(--soft)" />
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </Part>
-          )}
           <Part title="Tools">
             <p>{project.tools.join(", ")}</p>
           </Part>
@@ -113,6 +98,21 @@ export default async function ProjectPage({ params }: Props) {
             <p>{project.status}</p>
           </Part>
         </div>
+
+        {project.flow && (
+          <section
+            aria-labelledby="flow"
+            className="mt-6 rounded-2xl border border-(--rule) bg-(--card) p-4 sm:p-6"
+          >
+            <h2
+              id="flow"
+              className="mb-4 text-[15px] font-semibold text-(--soft)"
+            >
+              Data flow
+            </h2>
+            <FlowDiagram flow={project.flow} />
+          </section>
+        )}
 
         {rest.length > 0 && (
           <div className="mt-6 grid gap-6 md:grid-cols-2">

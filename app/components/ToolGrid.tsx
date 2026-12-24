@@ -12,7 +12,7 @@ export default function ToolGrid() {
   const hash = useHash();
   const linked = tools.find((t) => toolHash(t.name) === hash)?.name;
   // A pick made here wins until the address changes.
-  const [pick, setPick] = useState({ tool: tools[0].name, hash: "" });
+  const [pick, setPick] = useState({ tool: "Python", hash: "" });
   const tool = pick.hash === hash ? pick.tool : (linked ?? pick.tool);
   const choose = (name: string) => setPick({ tool: name, hash });
 
