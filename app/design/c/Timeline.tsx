@@ -32,7 +32,7 @@ function entryText(entry: Entry) {
   return entry.type === "job"
     ? {
         title: entry.job.company,
-        sub: entry.job.role,
+        sub: `${entry.job.role}${entry.job.partTime ? ", part-time" : ""}`,
         when: formatRange(entry.job),
       }
     : {

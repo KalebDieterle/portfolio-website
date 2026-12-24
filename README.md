@@ -21,7 +21,7 @@ npm run dev        # http://localhost:3000
 
 ## Change the content
 
-All text lives in [`app/data/content.ts`](app/data/content.ts): profile, jobs, education, projects and contact links. Pages read from it, so adding a project there adds its page, its social preview image and its sitemap entry.
+All facts about jobs, projects, education and contact live in [`app/data/content.ts`](app/data/content.ts): profile, jobs, education, projects and contact links. Pages read from it, so adding a project there adds its page, its social preview image and its sitemap entry.
 
 Screenshots go in `public/images/<project>/` and are listed in the project's `screenshots`. A project without one shows a marked empty frame, using its `missingScreenshot` text.
 

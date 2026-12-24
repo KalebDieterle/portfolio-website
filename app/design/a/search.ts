@@ -31,7 +31,7 @@ export const items: Item[] = [
     id: j.id,
     icon: "work" as const,
     name: j.company,
-    detail: `${j.role}, ${formatRange(j)}`,
+    detail: `${j.role}${j.partTime ? ", part-time" : ""}, ${formatRange(j)}`,
     href: `#${j.id}`,
     words: [...j.tools, "work", "job", "experience"],
   })),

@@ -111,7 +111,7 @@ export const jobs: Job[] = [
     companyNote: "Retail health",
     role: "Data Engineer I",
     start: { year: 2026, month: 6 },
-    summary: "Payroll data pipelines and system integrations, with checks that catch problems early.",
+    summary: "Data engineering for a retail health company: payroll data pipelines, reconciliation between systems, failure alerts and system integrations.",
     points: [
       "Payroll data pipelines",
       "Reconciliation between systems",
@@ -134,7 +134,8 @@ export const jobs: Job[] = [
     role: "Software Engineering Contractor",
     partTime: true,
     start: { year: 2025, month: 9 },
-    summary: "Python automation that prepares client meeting material.",
+    summary:
+      "Python automation that prepares client meeting material, moved from browser scraping to an authenticated CRM API.",
     points: [
       "Automated the preparation of client meeting material",
       "Moved it from browser scraping to an authenticated CRM API",
@@ -175,12 +176,12 @@ export const projects: Project[] = [
     name: "Glance",
     kind: "Windows launcher",
     summary:
-      "Press Alt+Space to search, with live cards underneath. A launcher and control center for Windows.",
+      "A launcher and control center for Windows. Alt+Space opens search and live cards.",
     problem:
-      "Opening something and checking on something usually means going to two different places. I wanted one panel for both, a key press away.",
+      "Opening something and checking on something usually means going to two different places. Glance puts both in one panel, a key press away.",
     built: [
       "A search panel that opens with Alt+Space",
-      "Live cards under the search box",
+      "Live cards in the same panel",
       "A desktop app in Tauri: Rust underneath, Svelte for the interface",
     ],
     result: "A working Windows app. The code is private.",
@@ -198,10 +199,10 @@ export const projects: Project[] = [
     problem:
       "Saving replays is easy. Going back through a folder full of them to find the few worth keeping is not.",
     built: [
-      "Gemini watches and listens to each clip, then gives every moment a score and a one-line reason",
+      "Gemini watches and listens to each clip, and every moment gets a score and a one-line reason",
       "A review screen to keep, cut or trim each moment from the keyboard",
       "Rendering from the original files, plus a DaVinci Resolve timeline for further editing",
-      "A cost estimate before anything is sent, a budget cap, and saved results so no clip is paid for twice",
+      "A cost estimate before anything is sent, a budget cap, and saved results so the same judgment is never paid for twice",
     ],
     result:
       "Released for Windows with an installer. The code is public under the MIT License.",
@@ -241,19 +242,19 @@ export const projects: Project[] = [
     summary:
       "Prices items from a live auction feed and keeps a ledger of trades. SkyBlock is a Minecraft game mode with its own economy.",
     problem:
-      "A new pricing rule can look right and still be wrong. I wanted to know before it was running, not after.",
+      "A new pricing rule can look right and still be wrong. Testing it on past sales shows that before it goes live.",
     built: [
       "A reader for the live auction feed",
-      "A pricing engine in Python, with DuckDB for storage",
+      "A pricing engine",
       "A trade ledger",
-      "A Java mod for the game side",
+      "All of it in Python, DuckDB and a Java mod",
     ],
     result:
       "Every pricing change is tested against replayed historical sales before release. The code is private.",
     flow: ["Live auctions", "Pricing engine", "Replay past sales", "Release"],
     tools: ["Python", "DuckDB", "Java"],
     screenshots: [],
-    missingScreenshot: "Pricing dashboard or trade ledger",
+    missingScreenshot: "Trade ledger",
   },
   {
     slug: "wynncraft-deal-finder",
@@ -264,16 +265,15 @@ export const projects: Project[] = [
     problem:
       "Good deals sit in among everything else on the trade market. Finding them by hand means checking listing after listing.",
     built: [
-      "A Java mod for the game side",
-      "Analysis in Python",
-      "DuckDB for storage",
+      "A finder for good deals on the trade market",
+      "Python, DuckDB and a Java mod",
     ],
     result:
-      "It points out the deals so I don't have to look for them. The code is private.",
+      "A working deal finder. The code is private.",
     flow: ["Trade market", "Python and DuckDB", "Deals"],
     tools: ["Python", "DuckDB", "Java"],
     screenshots: [],
-    missingScreenshot: "Deal list",
+    missingScreenshot: "Deal finder",
   },
   {
     slug: "prl-automation",
@@ -288,18 +288,18 @@ export const projects: Project[] = [
       "A move from browser scraping to an authenticated CRM API",
     ],
     result:
-      "CRM data now comes from the API instead of a web page. The code is private because it belongs to client work.",
+      "CRM data now comes from the API instead of a web page. The code is private.",
     flow: ["CRM API", "Python", "Meeting material"],
     tools: ["Python", "REST APIs"],
     screenshots: [],
-    missingScreenshot: "App window with no client or staff details",
+    missingScreenshot: "App window",
   },
   {
     slug: "job-market-analytics",
     name: "Job Market Analytics",
     kind: "Senior capstone",
     summary:
-      "Collects real job postings and shows what they say about skills, salaries, companies and places.",
+      "Collected real job postings and showed what they said about skills, salaries, companies and places.",
     problem:
       "One job posting tells you little. Thousands of them, cleaned up and stored the same way, can show which skills are asked for and what they pay.",
     built: [
@@ -315,11 +315,11 @@ export const projects: Project[] = [
     repoUrl: "https://github.com/KalebDieterle/job-postings-analysis-app",
     screenshots: [
       {
-        src: "/images/job-market/overview.webp",
+        src: "/images/job-market/overview-crop.webp",
         width: 1904,
-        height: 1080,
-        alt: "Dashboard home page with totals for job postings, median salary, companies and skills.",
-        caption: "The dashboard home page, before it was taken down.",
+        height: 722,
+        alt: "Dashboard home page: a menu on the left, and totals for job postings, median salary, companies and skills.",
+        caption: "An earlier version of the dashboard home page.",
       },
     ],
   },

@@ -270,7 +270,8 @@ function Cards() {
                       {j.company}
                     </span>
                     <span className="block text-[13px] text-(--soft)">
-                      {j.role}, {formatRange(j)}
+                      {j.role}
+                      {j.partTime ? ", part-time" : ""}, {formatRange(j)}
                     </span>
                   </span>
                 </a>
@@ -356,7 +357,7 @@ function ProjectView({ project: p }: { project: Project }) {
             height={current.height}
             alt={current.alt}
             sizes="(min-width: 1024px) 560px, 92vw"
-            className="aspect-[16/10] w-full rounded-xl border border-white/10 object-cover object-top-left"
+            className="w-full rounded-xl border border-white/10"
           />
           <figcaption className="mt-2 text-[13px] text-(--soft)">
             {current.caption}
