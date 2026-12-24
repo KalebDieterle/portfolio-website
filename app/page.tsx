@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import FlowPicker from "./components/FlowPicker";
 import Icon from "./components/Icon";
 import Launcher from "./components/Launcher";
 import Timeline from "./components/Timeline";
@@ -10,6 +11,7 @@ import { contact, getProject, profile } from "./data/content";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const sections = [
+  { href: "#flow", label: "Data flow" },
   { href: "#timeline", label: "Timeline" },
   { href: "#tools", label: "Tools" },
   { href: "#contact", label: "Contact" },
@@ -21,6 +23,15 @@ const windows = [
   { shot: shots[0], place: "right-[calc(50%+130px)] top-[24%]" },
   { shot: shots[1], place: "left-[calc(50%+130px)] top-[34%]" },
 ];
+
+const flows = [
+  "skyblock-pricing",
+  "job-market-analytics",
+  "wynncraft-deal-finder",
+].map((slug) => {
+  const { name, shortName = name, flow } = getProject(slug)!;
+  return { slug, name, shortName, flow: flow! };
+});
 
 const column = "mx-auto max-w-[1000px] px-3 sm:px-6";
 
@@ -56,16 +67,16 @@ export default function Home() {
                 <p className="mt-3 max-w-2xl text-[17px] leading-snug text-white/80 sm:text-xl">
                   {profile.headline}
                 </p>
-                <nav aria-label="On this page" className="mt-2 -ml-2.5 lg:mb-[-10px]">
-                  <ul className="flex">
+                <nav aria-label="On this page" className="mt-2 -ml-2 sm:-ml-2.5 lg:mb-[-10px]">
+                  <ul className="flex flex-wrap">
                     {sections.map((s) => (
                       <li key={s.href}>
                         <a
                           href={s.href}
-                          className="flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-[15px] text-(--accent-text) hover:bg-(--lift)"
+                          className="flex min-h-11 items-center gap-1 rounded-lg px-2 text-[15px] text-(--accent-text) sm:px-2.5 hover:bg-(--lift)"
                         >
                           {s.label}
-                          <Icon name="down" size={13} />
+                          <Icon name="down" size={13} className="hidden sm:block" />
                         </a>
                       </li>
                     ))}
@@ -76,6 +87,10 @@ export default function Home() {
             <Launcher />
           </div>
         </div>
+
+        <Section id="flow" title="Data flow">
+          <FlowPicker flows={flows} />
+        </Section>
 
         <Section id="timeline" title="Timeline">
           <Timeline />
