@@ -57,7 +57,7 @@ export default function GlanceDrawing({ flow }: { flow: string[] }) {
       >
         {shortcut.split("+").map((k) => (
           <span key={k} className={key}>
-            {k}
+            {k}{" "}
           </span>
         ))}
       </button>
