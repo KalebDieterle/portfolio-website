@@ -49,6 +49,8 @@ export interface FlowNode {
   kind: FlowKind;
   /** One plain line. General names only for private projects. */
   note: string;
+  /** What the example item looks like here. Invented values, only on the route. */
+  sample?: Record<string, string>;
   /** Position: how far along the flow, then which lane. Lanes can be fractions. */
   at: [stage: number, lane: number];
 }
@@ -57,6 +59,8 @@ export interface Flow {
   nodes: FlowNode[];
   /** Pairs of node ids, in the direction the data moves. */
   edges: [from: string, to: string][];
+  /** The example item: what to call it, and the nodes it passes, in order. */
+  example?: { name: string; route: string[] };
 }
 
 export interface Column {
@@ -74,6 +78,8 @@ export interface Table {
 export interface Project {
   slug: string;
   name: string;
+  /** For tight spots, when the name is long. */
+  shortName?: string;
   /** Two to four words: what kind of thing it is. */
   kind: string;
   /** One sentence for cards and link previews. */
@@ -195,6 +201,7 @@ export const projects: Project[] = [
   {
     slug: "skyblock-pricing",
     name: "SkyBlock pricing engine",
+    shortName: "SkyBlock",
     kind: "Pricing and trade ledger",
     summary:
       "Prices items from a live auction feed and keeps a trade ledger, for the Minecraft game mode SkyBlock.",
@@ -207,15 +214,15 @@ export const projects: Project[] = [
     flow: {
       nodes: [
         { id: "auctions", label: "Auction house", kind: "source", at: [0, 0], note: "Live auction data from the game’s public API." },
-        { id: "bazaar", label: "Bazaar", kind: "source", at: [0, 1], note: "Current buy and sell offers for bulk goods." },
+        { id: "bazaar", label: "Bazaar", kind: "source", at: [0, 1], note: "Current buy and sell offers for bulk goods.", sample: {"item": "Enchanted Diamond", "buy orders": "1,180.0", "sell offers": "1,240.0"} },
         { id: "mod", label: "Java mod", kind: "source", at: [0, 2], note: "Sends each completed trade from the game." },
-        { id: "recorder", label: "Recorder", kind: "step", at: [1, 0.5], note: "Python service that polls the feeds and writes them in batches." },
-        { id: "history", label: "Market history", kind: "table", at: [2, 0.5], note: "Parquet files split by date, read through DuckDB." },
+        { id: "recorder", label: "Recorder", kind: "step", at: [1, 0.5], note: "Python service that polls the feeds and writes them in batches.", sample: {"item": "Enchanted Diamond", "buy orders": "1,180.0", "sell offers": "1,240.0", "time": "14:05 UTC"} },
+        { id: "history", label: "Market history", kind: "table", at: [2, 0.5], note: "Parquet files split by date, read through DuckDB.", sample: {"date": "2026-12-20", "item": "Enchanted Diamond", "buy orders": "1,180.0", "sell offers": "1,240.0", "time": "14:05 UTC"} },
         { id: "ledger", label: "Trade ledger", kind: "table", at: [2, 2], note: "Every buy and sale, with fees and profit worked out from it." },
         { id: "replay", label: "Replay test", kind: "step", at: [3, 0], note: "A pricing change is run against past sales before release." },
-        { id: "pricing", label: "Pricing engine", kind: "step", at: [3, 1], note: "Works out what an item is worth from the recorded market." },
+        { id: "pricing", label: "Pricing engine", kind: "step", at: [3, 1], note: "Works out what an item is worth from the recorded market.", sample: {"item": "Enchanted Diamond", "buy at": "1,180.0", "sell at": "1,240.0", "margin after tax": "44.5"} },
         { id: "panel", label: "In-game panel", kind: "output", at: [4, 0.5], note: "The mod shows prices beside the trade window." },
-        { id: "dashboard", label: "Dashboard", kind: "output", at: [4, 1.5], note: "Prices, trades and profit in the browser." },
+        { id: "dashboard", label: "Dashboard", kind: "output", at: [4, 1.5], note: "Prices, trades and profit in the browser.", sample: {"item": "Enchanted Diamond", "margin after tax": "44.5"} },
       ],
       edges: [
         ["auctions", "recorder"],
@@ -228,6 +235,7 @@ export const projects: Project[] = [
         ["pricing", "dashboard"],
         ["ledger", "dashboard"],
       ],
+      example: { name: "Enchanted Diamond", route: ["bazaar", "recorder", "history", "pricing", "dashboard"] },
     },
     status: "Private code",
     tools: ["Python", "DuckDB", "Java"],
@@ -244,6 +252,7 @@ export const projects: Project[] = [
   {
     slug: "job-market-analytics",
     name: "Job Market Analytics",
+    shortName: "Job Market",
     kind: "Senior capstone",
     summary:
       "Dashboard of skills, salaries, companies and locations, built from job postings.",
@@ -255,14 +264,14 @@ export const projects: Project[] = [
     ],
     flow: {
       nodes: [
-        { id: "adzuna", label: "Adzuna API", kind: "source", at: [0, 1], note: "Job postings, requested by role." },
-        { id: "import", label: "Daily import", kind: "step", at: [1, 1], note: "A scheduled TypeScript job that removes duplicates and pulls out skills." },
-        { id: "postings", label: "postings", kind: "table", at: [2, 0], note: "One row per job posting." },
+        { id: "adzuna", label: "Adzuna API", kind: "source", at: [0, 1], note: "Job postings, requested by role.", sample: {"id": "48210", "title": "Data Engineer", "company": "Example Co", "salary_min": "90000", "salary_max": "110000"} },
+        { id: "import", label: "Daily import", kind: "step", at: [1, 1], note: "A scheduled TypeScript job that removes duplicates and pulls out skills.", sample: {"job_id": "adzuna_48210", "title": "Data Engineer", "company_id": "50d858e0985ecc7f", "yearly_med_salary": "100000", "source": "adzuna"} },
+        { id: "postings", label: "postings", kind: "table", at: [2, 0], note: "One row per job posting.", sample: {"job_id": "adzuna_48210", "title": "Data Engineer", "company_id": "50d858e0985ecc7f", "yearly_med_salary": "100000", "source": "adzuna"} },
         { id: "companies", label: "companies", kind: "table", at: [2, 1], note: "One row per company, with its location." },
         { id: "job_skills", label: "job_skills", kind: "table", at: [2, 2], note: "Links each posting to the skills it asks for." },
-        { id: "train", label: "Weekly training", kind: "step", at: [3, 1.5], note: "Retrains the LightGBM salary models from the database." },
+        { id: "train", label: "Weekly training", kind: "step", at: [3, 1.5], note: "Retrains the LightGBM salary models from the database.", sample: {"title": "Data Engineer", "skills": "SQL, Python", "yearly_med_salary": "100000"} },
         { id: "dashboard", label: "Dashboard", kind: "output", at: [4, 0.5], note: "Next.js pages for roles, skills, companies, locations and trends." },
-        { id: "predictor", label: "Salary predictor", kind: "output", at: [4, 1.5], note: "FastAPI service that returns a low, middle and high estimate." },
+        { id: "predictor", label: "Salary predictor", kind: "output", at: [4, 1.5], note: "FastAPI service that returns a low, middle and high estimate.", sample: {"title": "Data Engineer", "low": "88000", "middle": "101000", "high": "118000"} },
       ],
       edges: [
         ["adzuna", "import"],
@@ -277,6 +286,7 @@ export const projects: Project[] = [
         ["job_skills", "dashboard"],
         ["train", "predictor"],
       ],
+      example: { name: "One job posting", route: ["adzuna", "import", "postings", "train", "predictor"] },
     },
     status: "Public code. The hosted version was taken down in October 2026.",
     tools: ["TypeScript", "Next.js", "Postgres", "Python", "FastAPI", "LightGBM"],
@@ -294,20 +304,21 @@ export const projects: Project[] = [
   {
     slug: "wynncraft-deal-finder",
     name: "Wynncraft deal finder",
+    shortName: "Wynncraft",
     kind: "Trade-market tool",
     summary:
       "Finds deals on the trade market in Wynncraft, an online game built in Minecraft.",
     features: [],
     flow: {
       nodes: [
-        { id: "api", label: "Market API", kind: "source", at: [0, 0.5], note: "Trade-market listings from a public API." },
+        { id: "api", label: "Market API", kind: "source", at: [0, 0.5], note: "Trade-market listings from a public API.", sample: {"item": "Spring", "price": "99,000"} },
         { id: "mod", label: "Java mod", kind: "source", at: [0, 2], note: "Reads the market pages and trades seen in game." },
-        { id: "collector", label: "Collector", kind: "step", at: [1, 0.5], note: "Pulls new listings on a schedule and backs off after errors." },
-        { id: "listings", label: "Listings", kind: "table", at: [2, 0.5], note: "Every listing seen, stored in DuckDB." },
+        { id: "collector", label: "Collector", kind: "step", at: [1, 0.5], note: "Pulls new listings on a schedule and backs off after errors.", sample: {"item": "Spring", "price": "99,000", "new": "yes"} },
+        { id: "listings", label: "Listings", kind: "table", at: [2, 0.5], note: "Every listing seen, stored in DuckDB.", sample: {"item": "Spring", "price": "99,000", "first seen": "13:20 UTC"} },
         { id: "trades", label: "Trades", kind: "table", at: [2, 2], note: "Buys, listings and sales." },
-        { id: "model", label: "Price model", kind: "step", at: [3, 0.5], note: "Estimates what each listed item would resell for." },
+        { id: "model", label: "Price model", kind: "step", at: [3, 0.5], note: "Estimates what each listed item would resell for.", sample: {"item": "Spring", "price": "99,000", "resells for": "162,643"} },
         { id: "panel", label: "In-game panel", kind: "output", at: [4, 0], note: "Marks deals on the trade-market page." },
-        { id: "dashboard", label: "Dashboard", kind: "output", at: [4, 1.5], note: "Deals, trades and market pages in the browser." },
+        { id: "dashboard", label: "Dashboard", kind: "output", at: [4, 1.5], note: "Deals, trades and market pages in the browser.", sample: {"item": "Spring", "pay": "99,000", "list at": "162,643", "profit": "+63,643"} },
       ],
       edges: [
         ["api", "collector"],
@@ -319,6 +330,7 @@ export const projects: Project[] = [
         ["model", "dashboard"],
         ["trades", "dashboard"],
       ],
+      example: { name: "Spring, a bow", route: ["api", "collector", "listings", "model", "dashboard"] },
     },
     status: "Private code",
     tools: ["Python", "DuckDB", "Java"],
@@ -347,12 +359,12 @@ export const projects: Project[] = [
     ],
     flow: {
       nodes: [
-        { id: "clips", label: "Clip folder", kind: "source", at: [0, 1], note: "Replays saved while playing. The originals are never changed." },
-        { id: "copy", label: "480p copy", kind: "step", at: [1, 1], note: "A small copy of each clip is made for judging." },
-        { id: "gemini", label: "Gemini", kind: "step", at: [2, 1], note: "Watches and listens to each clip and scores the moments in it." },
-        { id: "saved", label: "Saved judgments", kind: "table", at: [3, 1], note: "Results are kept on the PC, so a rerun does not pay for them again." },
-        { id: "review", label: "Review", kind: "step", at: [4, 1], note: "Each moment is kept, cut or trimmed by hand." },
-        { id: "video", label: "Video", kind: "output", at: [5, 0.5], note: "Rendered from the original, full-quality clips." },
+        { id: "clips", label: "Clip folder", kind: "source", at: [0, 1], note: "Replays saved while playing. The originals are never changed.", sample: {"file": "Replay 14-05.mp4", "length": "0:30"} },
+        { id: "copy", label: "480p copy", kind: "step", at: [1, 1], note: "A small copy of each clip is made for judging.", sample: {"file": "Replay 14-05.mp4", "length": "0:30", "height": "480p"} },
+        { id: "gemini", label: "Gemini", kind: "step", at: [2, 1], note: "Watches and listens to each clip and scores the moments in it.", sample: {"moment": "0:06 to 0:17", "score": "8", "reason": "Car flips on the first bump"} },
+        { id: "saved", label: "Saved judgments", kind: "table", at: [3, 1], note: "Results are kept on the PC, so a rerun does not pay for them again.", sample: {"file": "Replay 14-05.mp4", "moment": "0:06 to 0:17", "score": "8", "reason": "Car flips on the first bump"} },
+        { id: "review", label: "Review", kind: "step", at: [4, 1], note: "Each moment is kept, cut or trimmed by hand.", sample: {"moment": "0:07 to 0:16", "score": "8", "decision": "Keep"} },
+        { id: "video", label: "Video", kind: "output", at: [5, 0.5], note: "Rendered from the original, full-quality clips.", sample: {"moment": "0:07 to 0:16", "height": "1080p"} },
         { id: "timeline", label: "Resolve timeline", kind: "output", at: [5, 1.5], note: "A DaVinci Resolve timeline for further editing." },
       ],
       edges: [
@@ -363,6 +375,7 @@ export const projects: Project[] = [
         ["review", "video"],
         ["review", "timeline"],
       ],
+      example: { name: "One gameplay clip", route: ["clips", "copy", "gemini", "saved", "review", "video"] },
     },
     status: "Released for Windows. MIT License.",
     tools: ["Python", "Gemini API", "FFmpeg"],

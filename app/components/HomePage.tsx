@@ -6,7 +6,7 @@ import Launcher from "./Launcher";
 import TableCards from "./TableCards";
 import Timeline from "./Timeline";
 import ToolGrid from "./ToolGrid";
-import { contact, getProject, profile, projects } from "../data/content";
+import { contact, getProject, profile } from "../data/content";
 
 const sections = [
   { href: "#flow", label: "Data flow" },
@@ -22,11 +22,14 @@ const windows = [
   { shot: shots[1], place: "left-[calc(50%+130px)] top-[34%]" },
 ];
 
-const flows = projects.flatMap((p) =>
-  p.flow && p.flow.nodes.length > 3
-    ? [{ slug: p.slug, name: p.name, flow: p.flow }]
-    : [],
-);
+const flows = [
+  "skyblock-pricing",
+  "job-market-analytics",
+  "wynncraft-deal-finder",
+].map((slug) => {
+  const { name, shortName = name, flow } = getProject(slug)!;
+  return { slug, name, shortName, flow: flow! };
+});
 
 const column = "mx-auto max-w-[1000px] px-3 sm:px-6";
 
@@ -85,7 +88,7 @@ export default function HomePage({ bold = false }: { bold?: boolean }) {
         </div>
 
         <Section id="flow" title="Data flow">
-          <FlowPicker flows={bold ? flows : flows.slice(0, 1)} mono={bold} />
+          <FlowPicker flows={flows} mono={bold} />
         </Section>
 
         {bold && (
