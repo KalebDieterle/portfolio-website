@@ -5,7 +5,7 @@ import Icon from "./components/Icon";
 import Launcher from "./components/Launcher";
 import Timeline from "./components/Timeline";
 import ToolGrid from "./components/ToolGrid";
-import { contact, profile, projects } from "./data/content";
+import { contact, getProject, profile } from "./data/content";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -16,7 +16,7 @@ const sections = [
 ];
 
 /* His own app, as open windows behind the launcher. */
-const shots = projects.flatMap((p) => p.screenshots);
+const shots = getProject("auto-clip-compiler")!.screenshots;
 const windows = [
   { shot: shots[0], place: "right-[calc(50%+130px)] top-[24%]" },
   { shot: shots[1], place: "left-[calc(50%+130px)] top-[34%]" },

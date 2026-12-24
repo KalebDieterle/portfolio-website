@@ -174,7 +174,15 @@ export const projects: Project[] = [
     ],
     status: "Private code",
     tools: ["Tauri", "Rust", "Svelte"],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "/images/glance/panel.webp",
+        width: 2000,
+        height: 1360,
+        alt: "Glance panel: a search box on top, with cards for projects, the next deadline, a laptop, trades and a quick note.",
+        caption: "Sample data",
+      },
+    ],
   },
   {
     slug: "auto-clip-compiler",
@@ -234,7 +242,15 @@ export const projects: Project[] = [
     flow: ["Auction feed", "Pricing engine", "Test on past sales", "Release"],
     status: "Private code",
     tools: ["Python", "DuckDB", "Java"],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "/images/skyblock/ledger.webp",
+        width: 3000,
+        height: 1034,
+        alt: "Trade ledger: total profit, a chart of profit over two weeks, and figures for trades closed and best and worst day.",
+        caption: "Trade ledger, sample data",
+      },
+    ],
   },
   {
     slug: "wynncraft-deal-finder",
@@ -245,7 +261,15 @@ export const projects: Project[] = [
     features: [],
     status: "Private code",
     tools: ["Python", "DuckDB", "Java"],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "/images/wynncraft/trades.webp",
+        width: 2560,
+        height: 1010,
+        alt: "Trades page: profit made so far, a chart of profit by sale, and a form to add a trade.",
+        caption: "Trades page, sample data",
+      },
+    ],
   },
   {
     slug: "prl-automation",
