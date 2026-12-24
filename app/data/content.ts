@@ -63,18 +63,6 @@ export interface Flow {
   example?: { name: string; route: string[] };
 }
 
-export interface Column {
-  name: string;
-  type: string;
-  /** The primary key, or the table this column points to. */
-  key?: "primary" | string;
-}
-
-export interface Table {
-  name: string;
-  columns: Column[];
-}
-
 export interface Project {
   slug: string;
   name: string;
@@ -217,7 +205,8 @@ export const projects: Project[] = [
         { id: "bazaar", label: "Bazaar", kind: "source", at: [0, 1], note: "Current buy and sell offers for bulk goods.", sample: {"item": "Enchanted Diamond", "buy orders": "1,180.0", "sell offers": "1,240.0"} },
         { id: "mod", label: "Java mod", kind: "source", at: [0, 2], note: "Sends each completed trade from the game." },
         { id: "recorder", label: "Recorder", kind: "step", at: [1, 0.5], note: "Python service that polls the feeds and writes them in batches.", sample: {"item": "Enchanted Diamond", "buy orders": "1,180.0", "sell offers": "1,240.0", "time": "14:05 UTC"} },
-        { id: "history", label: "Market history", kind: "table", at: [2, 0.5], note: "Parquet files split by date, read through DuckDB.", sample: {"date": "2026-12-20", "item": "Enchanted Diamond", "buy orders": "1,180.0", "sell offers": "1,240.0", "time": "14:05 UTC"} },
+        { id: "history", label: "Market history", kind: "table", at: [2, 1], note: "Parquet files split by date, read through DuckDB.", sample: {"date": "2026-12-20", "item": "Enchanted Diamond", "buy orders": "1,180.0", "sell offers": "1,240.0", "time": "14:05 UTC"} },
+        { id: "past", label: "Past sales", kind: "table", at: [2, 0], note: "A saved snapshot of auctions that already sold." },
         { id: "ledger", label: "Trade ledger", kind: "table", at: [2, 2], note: "Every buy and sale, with fees and profit worked out from it." },
         { id: "replay", label: "Replay test", kind: "step", at: [3, 0], note: "A pricing change is run against past sales before release." },
         { id: "pricing", label: "Pricing engine", kind: "step", at: [3, 1], note: "Works out what an item is worth from the recorded market.", sample: {"item": "Enchanted Diamond", "buy at": "1,180.0", "sell at": "1,240.0", "margin after tax": "44.5"} },
@@ -230,7 +219,7 @@ export const projects: Project[] = [
         ["recorder", "history"],
         ["mod", "ledger"],
         ["history", "pricing"],
-        ["history", "replay"],
+        ["past", "replay"],
         ["pricing", "panel"],
         ["pricing", "dashboard"],
         ["ledger", "dashboard"],
@@ -238,7 +227,7 @@ export const projects: Project[] = [
       example: { name: "Enchanted Diamond", route: ["bazaar", "recorder", "history", "pricing", "dashboard"] },
     },
     status: "Private code",
-    tools: ["Python", "DuckDB", "Java"],
+    tools: ["Python", "DuckDB", "SQL", "Java"],
     screenshots: [
       {
         src: "/images/skyblock/ledger.webp",
@@ -289,7 +278,7 @@ export const projects: Project[] = [
       example: { name: "One job posting", route: ["adzuna", "import", "postings", "train", "predictor"] },
     },
     status: "Public code. The hosted version was taken down in October 2026.",
-    tools: ["TypeScript", "Next.js", "Postgres", "Python", "FastAPI", "LightGBM"],
+    tools: ["TypeScript", "Next.js", "Postgres", "SQL", "Python", "FastAPI", "LightGBM"],
     repoUrl: "https://github.com/KalebDieterle/job-postings-analysis-app",
     screenshots: [
       {
@@ -333,7 +322,7 @@ export const projects: Project[] = [
       example: { name: "Spring, a bow", route: ["api", "collector", "listings", "model", "dashboard"] },
     },
     status: "Private code",
-    tools: ["Python", "DuckDB", "Java"],
+    tools: ["Python", "DuckDB", "SQL", "Java"],
     screenshots: [
       {
         src: "/images/wynncraft/trades.webp",
@@ -458,44 +447,6 @@ export const projects: Project[] = [
         alt: "Glance panel: a search box on top, with cards for projects, the next deadline, a laptop, trades and a quick note.",
         caption: "Sample data",
       },
-    ],
-  },
-];
-
-/** Selected columns from the public schema of Job Market Analytics. */
-export const jobMarketTables: Table[] = [
-  {
-    name: "postings",
-    columns: [
-      { name: "job_id", type: "text", key: "primary" },
-      { name: "company_id", type: "text", key: "companies" },
-      { name: "title", type: "text" },
-      { name: "location", type: "text" },
-      { name: "yearly_med_salary", type: "integer" },
-      { name: "listed_time", type: "timestamp" },
-    ],
-  },
-  {
-    name: "companies",
-    columns: [
-      { name: "company_id", type: "text", key: "primary" },
-      { name: "name", type: "text" },
-      { name: "city", type: "text" },
-      { name: "country", type: "text" },
-    ],
-  },
-  {
-    name: "job_skills",
-    columns: [
-      { name: "job_id", type: "text", key: "postings" },
-      { name: "skill_abr", type: "text", key: "skills" },
-    ],
-  },
-  {
-    name: "skills",
-    columns: [
-      { name: "skill_abr", type: "text", key: "primary" },
-      { name: "skill_name", type: "text" },
     ],
   },
 ];

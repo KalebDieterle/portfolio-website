@@ -9,10 +9,8 @@ import Icon from "./Icon";
 /** One project's flow, with a switch between projects. */
 export default function FlowPicker({
   flows,
-  mono,
 }: {
   flows: { slug: string; name: string; shortName: string; flow: Flow }[];
-  mono: boolean;
 }) {
   const [slug, setSlug] = useState(flows[0].slug);
   // Switching projects plays the new one straight away.
@@ -43,7 +41,7 @@ export default function FlowPicker({
           ))}
         </div>
       </div>
-      <FlowDiagram key={current.slug} flow={current.flow} mono={mono} playNow={switched} />
+      <FlowDiagram key={current.slug} flow={current.flow} playNow={switched} />
       <Link
         href={`/projects/${current.slug}`}
         className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm text-(--accent-text) hover:underline"

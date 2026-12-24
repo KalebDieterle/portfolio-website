@@ -74,11 +74,9 @@ function litAround(flow: Flow, id: string): Lit {
  */
 export default function FlowDiagram({
   flow,
-  mono = false,
   playNow = false,
 }: {
   flow: Flow;
-  mono?: boolean;
   playNow?: boolean;
 }) {
   const route = flow.example?.route ?? [];
@@ -100,7 +98,6 @@ export default function FlowDiagram({
 
   const drawing = {
     flow,
-    mono,
     activeId,
     lit,
     progress,
@@ -207,7 +204,6 @@ type Curve = [Point, Point, Point, Point];
 
 function Drawing({
   flow,
-  mono,
   activeId,
   lit,
   progress,
@@ -215,7 +211,6 @@ function Drawing({
   vertical = false,
 }: {
   flow: Flow;
-  mono: boolean;
   activeId: string;
   lit: Lit;
   progress: Progress | null;
@@ -338,13 +333,7 @@ function Drawing({
                   <Icon name={ICONS[n.kind]} size={12} />
                   {NAMES[n.kind]}
                 </span>
-                <span
-                  className={`mt-0.5 leading-tight font-medium ${
-                    mono
-                      ? "font-mono text-[12px] tracking-[-0.02em] lg:text-[13px]"
-                      : "text-[13px] lg:text-sm"
-                  }`}
-                >
+                <span className="mt-0.5 text-[13px] leading-tight font-medium lg:text-sm">
                   {n.label}
                 </span>
               </button>
