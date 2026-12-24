@@ -121,7 +121,18 @@ function Matrix() {
                   <button
                     type="button"
                     aria-pressed={open}
-                    onClick={() => setSlug(p.slug)}
+                    onClick={() => {
+                      setSlug(p.slug);
+                      const calm = window.matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                      ).matches;
+                      document
+                        .getElementById("project-detail")
+                        ?.scrollIntoView({
+                          block: "nearest",
+                          behavior: calm ? "auto" : "smooth",
+                        });
+                    }}
                     className={`flex h-11 w-full cursor-pointer items-center justify-between pr-3 pl-3 text-left transition-colors duration-[240ms] ${
                       open
                         ? "bg-(--ink) font-semibold text-(--ground)"
@@ -158,6 +169,7 @@ function Matrix() {
         </tbody>
       </table>
       <div
+        id="project-detail"
         aria-live="polite"
         className="min-h-[34rem] border-t border-(--rule) pt-10"
       >

@@ -12,8 +12,8 @@ const theme = {
 /* His own apps, as open windows behind the panel. */
 const shots = projects.flatMap((p) => p.screenshots);
 const windows = [
-  { shot: shots[0], place: "top-[24%] right-[calc(50%+130px)] w-[720px]" },
-  { shot: shots[shots.length - 1], place: "top-[38%] left-[calc(50%+90px)] w-[800px]" },
+  { shot: shots[0], place: "top-[24%] right-[calc(50%+130px)]" },
+  { shot: shots[1], place: "top-[34%] left-[calc(50%+130px)]" },
 ];
 
 export default function DesignA() {
@@ -40,13 +40,13 @@ export default function DesignA() {
             height={shot.height}
             alt=""
             sizes="800px"
-            className={`absolute rounded-xl border border-white/15 opacity-70 shadow-[0_24px_60px_rgb(0_0_0/0.5)] ${place}`}
+            className={`absolute rounded-xl border border-white/15 w-[720px] opacity-45 grayscale shadow-[0_24px_60px_rgb(0_0_0/0.5)] ${place}`}
           />
         ))}
       </div>
       <main
         id="main"
-        className="mx-auto max-w-[1000px] px-3 pt-9 pb-10 sm:px-6 lg:pt-[max(40px,7vh)]"
+        className="mx-auto max-w-[1000px] px-3 pt-9 pb-10 sm:px-6 lg:pt-[max(40px,calc(50vh-400px))]"
       >
         <header className="mb-6 px-2 lg:mb-8">
           <h1 className="text-[34px] leading-none font-semibold tracking-[-0.03em] sm:text-5xl">

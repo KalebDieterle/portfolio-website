@@ -170,7 +170,7 @@ export default function DesignB() {
           <a href="#top" className={`hidden min-h-11 items-center font-semibold sm:flex ${focus}`}>
             {profile.name}
           </a>
-          <nav aria-label="Sections" className="-mx-2 flex gap-2 sm:gap-5">
+          <nav aria-label="Sections" className="-mx-2 flex sm:gap-5">
             {[
               ["#projects", "Projects"],
               ["#work", "Work"],
@@ -220,7 +220,7 @@ export default function DesignB() {
                 <Links project={clip} />
               </div>
             </div>
-            <div className="mt-12 grid gap-10 md:grid-cols-[1.06fr_1fr] md:gap-8">
+            <div className="mt-12 grid gap-10 md:grid-cols-2 md:gap-8 md:[&_img]:aspect-[3/2] md:[&_img]:object-cover md:[&_img]:object-top">
               {clip.screenshots.slice(1).map((s) => (
                 <Shot key={s.src} shot={s} sizes="(min-width: 768px) 600px, 100vw" />
               ))}

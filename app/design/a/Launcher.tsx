@@ -122,7 +122,7 @@ export default function Launcher() {
   const searching = query.trim() !== "";
 
   return (
-    <div className="a-open rounded-2xl border border-white/12 bg-[rgb(28_28_32/0.8)] p-2.5 shadow-[0_24px_60px_rgb(0_0_0/0.5)] backdrop-blur-[30px] backdrop-saturate-150 sm:p-3.5">
+    <div className="a-open rounded-2xl border border-white/12 bg-[rgb(32_32_36/0.93)] p-2.5 shadow-[0_24px_60px_rgb(0_0_0/0.5)] backdrop-blur-[30px] sm:p-3.5">
       <div
         role="search"
         className="flex h-13 items-center gap-3 rounded-xl border border-white/10 bg-white/6 pr-3 pl-4 focus-within:border-(--accent-text)"
@@ -160,7 +160,7 @@ export default function Launcher() {
 
       <div ref={view} className="mt-2.5 sm:mt-3">
         {searching ? (
-          <div className="min-h-72 lg:min-h-[474px]">
+          <div className="min-h-56">
             <div id="results" role="listbox" aria-label="Results">
               {results.map((r, i) => (
                 <a
@@ -197,7 +197,7 @@ export default function Launcher() {
             )}
           </div>
         ) : open ? (
-          <div key={openId} className="a-open lg:min-h-[474px]">
+          <div key={openId} className="a-open">
             <a
               href="#"
               className={`mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg pr-3 pl-1.5 text-sm text-(--soft) hover:text-white ${FOCUS}`}

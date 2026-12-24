@@ -11,7 +11,7 @@ export default function GlanceDrawing({ flow }: { flow: string[] }) {
   const [open, setOpen] = useState(true);
   return (
     <div className="rounded-xl bg-[#f0f0f1] px-4 pb-8 pt-8 sm:px-10 sm:pb-12 sm:pt-12">
-      <div className="mx-auto h-[260px] max-w-[680px] sm:h-[320px]">
+      <div className="mx-auto h-[260px] max-w-[680px] rounded-xl border border-dashed border-[#b9b9bf] sm:h-[320px]">
         <div
           aria-hidden={!open}
           className={`flex h-full flex-col rounded-xl border border-black/10 bg-[#232326] p-3 text-white shadow-[0_24px_50px_-20px_rgb(0_0_0/0.5)] transition-[transform,opacity] duration-[240ms] ease-spring sm:p-4 ${
@@ -62,7 +62,7 @@ export default function GlanceDrawing({ flow }: { flow: string[] }) {
         ))}
       </button>
       <p className="mt-5 text-center text-[14px] text-[#5c5c62]">
-        A drawing, not a screenshot. Press the keys.
+        A drawing, not a screenshot. Press the keys to {open ? "close" : "open"} it.
       </p>
     </div>
   );

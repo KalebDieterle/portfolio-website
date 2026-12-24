@@ -151,7 +151,7 @@ function Row({
         type="button"
         aria-pressed={selected}
         onClick={onSelect}
-        className={`group grid w-full cursor-pointer gap-x-6 text-left transition-colors duration-[240ms] md:grid-cols-[15rem_minmax(0,1fr)] ${
+        className={`group -mx-3 grid w-[calc(100%+24px)] cursor-pointer px-3 md:mx-0 md:w-full md:px-0 gap-x-6 text-left transition-colors duration-[240ms] md:grid-cols-[15rem_minmax(0,1fr)] ${
           selected ? "bg-(--lift)" : "hover:bg-(--lift)/50"
         }`}
       >
@@ -167,7 +167,7 @@ function Row({
         </span>
         <span
           aria-hidden
-          className="relative block h-12 md:h-auto md:min-h-[4.5rem]"
+          className="relative mt-2 block h-12 md:mt-0 md:h-auto md:min-h-[4.5rem]"
         >
           <YearLines markYear={markYear} />
           {entry.segments.map((s, i) => (
