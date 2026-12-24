@@ -211,7 +211,7 @@ export const projects: Project[] = [
         { id: "replay", label: "Replay test", kind: "step", at: [3, 0], note: "A pricing change is run against past sales before release." },
         { id: "pricing", label: "Pricing engine", kind: "step", at: [3, 1], note: "Works out what an item is worth from the recorded market.", sample: {"item": "Enchanted Diamond", "buy at": "1,180.0", "sell at": "1,240.0", "margin after tax": "44.5"} },
         { id: "panel", label: "In-game panel", kind: "output", at: [4, 0.5], note: "The mod shows prices beside the trade window." },
-        { id: "dashboard", label: "Dashboard", kind: "output", at: [4, 1.5], note: "Prices, trades and profit in the browser.", sample: {"item": "Enchanted Diamond", "margin after tax": "44.5"} },
+        { id: "dashboard", label: "Dashboard", kind: "output", at: [4, 1.5], note: "Prices, trades and profit in the browser.", sample: {"item": "Enchanted Diamond", "margin after tax": "44.5", "margin %": "3.8%", "profit per day": "22,000"} },
       ],
       edges: [
         ["auctions", "recorder"],

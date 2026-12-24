@@ -18,7 +18,7 @@ export default function FlowPicker({
   const current = flows.find((f) => f.slug === slug) ?? flows[0];
   return (
     <>
-      <div className="mb-4 md:mb-5">
+      <div className="mb-2 md:mb-5">
         <div
           role="group"
           aria-label="Project"

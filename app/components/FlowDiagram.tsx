@@ -108,9 +108,9 @@ export default function FlowDiagram({
   };
 
   return (
-    <div ref={frame} className="flex flex-col gap-4 md:flex-col-reverse md:gap-5">
+    <div ref={frame} className="flex flex-col gap-3 md:flex-col-reverse md:gap-5">
       <div className="grid gap-x-8 gap-y-1 md:grid-cols-[1fr_1.3fr] md:border-t md:border-(--rule) md:pt-4">
-        <div className="min-h-[4.5rem] text-[15px]">
+        <div className="min-h-[3.75rem] text-sm md:min-h-[4.5rem] md:text-[15px]">
           <p aria-live={progress ? "off" : "polite"}>
             <span className="block font-medium">{active.label}</span>
             <span className="text-(--soft)">{active.note}</span>
@@ -173,8 +173,8 @@ function Sample({
         </button>
       </div>
       <dl
-        className="overflow-hidden rounded-lg border border-(--rule) bg-[#1b1c20] font-mono text-[12.5px]"
-        style={{ minHeight: rows * 28 + 2 }}
+        className="overflow-hidden rounded-lg border border-(--rule) bg-[#1b1c20] font-mono text-[12.5px] [--row:24px] md:[--row:28px]"
+        style={{ minHeight: `calc(${rows} * var(--row) + 2px)` }}
       >
         {at < 0 ? (
           <div className="px-3 py-1.5 text-(--soft)">
@@ -184,7 +184,7 @@ function Sample({
           Object.entries(samples[at]).map(([field, value]) => (
             <div
               key={field}
-              className={`flex h-7 items-center justify-between gap-4 px-3 transition-colors duration-[240ms] ${
+              className={`flex h-(--row) items-center justify-between gap-4 px-3 transition-colors duration-[240ms] ${
                 before && before[field] !== value ? "bg-[#1d2f45]" : ""
               }`}
             >
@@ -223,9 +223,9 @@ function Drawing({
   const lanes = Math.max(...lanesUsed) - firstLane + 1;
 
   const across = 100 / (vertical ? lanes : stages);
-  const down = vertical ? 80 : 74;
+  const down = vertical ? 68 : 74;
   const cardWidth = across * (vertical ? 0.92 : 0.8);
-  const cardHeight = vertical ? 56 : 54;
+  const cardHeight = vertical ? 52 : 54;
   const height = (vertical ? stages : lanes) * down - (down - cardHeight);
 
   const place = (n: FlowNode) => {
