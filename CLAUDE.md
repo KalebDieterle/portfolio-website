@@ -5,43 +5,32 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev      # Start development server at http://localhost:3000
-npm run build    # Build for production
-npm run start    # Start production server
-npm run lint     # Run ESLint
+npm run dev        # Development server at http://localhost:3000
+npm run build      # Production build
+npm run start      # Production server
+npm run lint       # ESLint
+npm run typecheck  # TypeScript
 ```
 
 There are no tests in this project.
 
-## Tech Stack
+## This repo is public
 
-- **Next.js 16** with App Router (`"use client"` directive used on the home page)
-- **React 19** + **TypeScript**
-- **Tailwind CSS 4** + **DaisyUI 5** — DaisyUI's `dark` theme is set via `data-theme="dark"` on `<html>` in [app/layout.tsx](app/layout.tsx)
-- **Geist** fonts (Sans + Mono) loaded via `next/font/google`
+Never commit client names, internal employer details, screenshots or code from private repos, or planning notes. Do not invent facts, numbers or quotes.
+
+## Tech stack
+
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4. Fonts load through `next/font/google`.
 
 ## Architecture
 
-This is a single-page portfolio with a scroll-based layout. All visible content lives in [app/page.tsx](app/page.tsx), which contains the Hero and About sections inline and lazy-loads the remaining sections via `next/dynamic`.
+- All text and facts live in [app/data/content.ts](app/data/content.ts), typed and free of styling. To change what the site says, edit only this file. Unknown facts are left out as missing optional fields, never guessed.
+- [app/projects/[slug]/page.tsx](app/projects/[slug]/page.tsx) renders one static page per project, with its own metadata and social preview image.
+- [app/design/](app/design/) holds homepage drafts. Each draft is self-contained in its folder. Once one is chosen it moves to `app/page.tsx` and this folder is deleted.
 
-### Data flow
+## Styling
 
-All portfolio content (projects, skills, education, nav links, contact info, stats) is centralized in [app/data/portfolio-data.ts](app/data/portfolio-data.ts). To add or update content (new project, skill, education entry), edit only this file.
-
-### Section structure
-
-- Hero + About: inlined in `page.tsx` — includes typewriter animation and animated counters
-- `ProjectsSection`, `SkillsSection`, `EducationSection`, `Footer`: lazy-loaded via `next/dynamic` from [app/components/sections/](app/components/sections/)
-
-### Components
-
-- Sections in [app/components/sections/](app/components/sections/) consume data from `portfolio-data.ts` and compose the reusable cards
-- Card/tag primitives: `ProjectCard`, `SkillCard`, `SkillCategory`, `EducationCard`, `StatCard`, `TechTag`, `ProjectPlaceholder`
-- SVG icons are co-located in [app/components/icons/index.tsx](app/components/icons/index.tsx)
-- [app/hooks/useTypewriter.ts](app/hooks/useTypewriter.ts) — character-by-character typewriter effect hook
-
-### Styling conventions
-
-- Dark-only design; no light mode
-- Tailwind utility classes only — no CSS modules or separate stylesheets beyond [app/globals.css](app/globals.css)
-- Color palette centers on `slate-900/950` backgrounds with `cyan`, `purple`, and `pink` accents
+- Tailwind utility classes. No CSS modules; shared tokens and keyframes go in [app/globals.css](app/globals.css).
+- Motion is quick (about 240 ms) and is turned off for `prefers-reduced-motion`.
+- No gradient text, glows, typewriter effects, logo marquees or stat tiles with padded numbers. Copy is short, plain and specific.
+- Projects without a screenshot show a clearly marked empty frame.
